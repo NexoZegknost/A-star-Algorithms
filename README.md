@@ -1,7 +1,8 @@
 # A* Algorithms — CO1007 Discrete Structures Assignment
 
-Five pathfinding problems solved with a single A* engine, written in C++ restricted to the
-LMS CodeRunner standard headers.
+Five pathfinding problems solved with one A* engine, built on the course framework
+(`src/`, `tests/` with doctest, `.devcontainer/`, `.vscode/`) and restricted to the
+CodeRunner headers `<iostream> <fstream> <string> <cmath> <vector> <algorithm>`.
 
 | Task | Function | Problem |
 |------|----------|---------|
@@ -14,30 +15,37 @@ LMS CodeRunner standard headers.
 ## Layout
 
 ```
-src/        PathNode.{h,cpp}, Algo.{h,cpp}, main.cpp  (submission sources)
-tests/      Self-contained test runner
-docs/       Milestones and design notes
-report/     LaTeX report (template HCMUT_01_Report)
-tools/      Experiment and trace generator used by the report
-scripts/    Header check and submission packaging
+src/            PathNode.{h,cpp} (framework), Algo.{h,cpp} (implementation)
+tests/          Framework doctest suite (83 cases) and input data
+demo/main.cpp   Demo program submitted as main.cpp
+tools/          Trace and benchmark generator used by the report
+docs/           Milestones, design notes, sample output, report data
+report/         LaTeX report (NexoZegknost/LaTeX-Template, HCMUT_01_Report)
+scripts/        Header check and submission packaging
+.devcontainer/  .vscode/   Framework development container and debug configs
 ```
 
-## Build
+## Build and test
+
+Framework commands (run from the repository root, also inside the Dev Container):
 
 ```bash
-make          # build the demo
-make run      # run the demo
-make test     # header check + unit tests
-make report-data  # regenerate traces and benchmarks in docs/report_data.txt
+g++ -o main_debug src/*.cpp tests/*.cpp -I . -std=c++11
+./main_debug                           # all 83 test cases
+./main_debug --test-suite="TASK_3"     # one task
+./main_debug --test-case="task4_test_005"
 ```
 
-Sample demo output: [docs/sample_output.txt](docs/sample_output.txt).
-Design decisions and assumptions per task: [docs/DESIGN.md](docs/DESIGN.md).
+Make shortcuts:
+
+```bash
+make test          # header check + framework tests
+make demo          # build and run demo/main.cpp
+make report-data   # regenerate docs/report_data.txt
+```
 
 ## Report
 
-The report lives in `report/` and follows the
-[NexoZegknost/LaTeX-Template](https://github.com/NexoZegknost/LaTeX-Template) (`HCMUT_01_Report`).
 Fill `\HoTen` and `\MSSV` at the top of `report/main.tex`, then build with XeLaTeX:
 
 ```bash
@@ -50,6 +58,7 @@ cd report && make          # or compile.bat on Windows -> BaoCao.pdf
 scripts/package.sh <StudentID>   # needs report/BaoCao.pdf and the rar tool
 ```
 
-Produces `dist/<StudentID>.rar` containing `<StudentID>/` with the five source files and the report.
+Produces `dist/<StudentID>.rar` containing `<StudentID>/` with `PathNode.h`, `PathNode.cpp`,
+`Algo.h`, `Algo.cpp`, `main.cpp` and `<StudentID>.pdf`.
 
-See [docs/MILESTONES.md](docs/MILESTONES.md) for progress.
+See [docs/MILESTONES.md](docs/MILESTONES.md) and [docs/DESIGN.md](docs/DESIGN.md).

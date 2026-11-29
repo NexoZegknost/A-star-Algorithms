@@ -13,6 +13,7 @@ Deadline: **December 6th, 2026**.
 | M6 | Task 5 — PCB wire routing | `findPCBPath` + tests | Done |
 | M7 | Demo and packaging | `main.cpp`, `scripts/package.sh` | Done |
 | M8 | Report (LaTeX, NexoZegknost/LaTeX-Template) | `report/` → `<StudentID>.pdf` | Done (fill name and ID) |
+| M9 | Course framework | Port to `src/` + doctest suite, 83/83 framework tests | Done |
 
 ## Constraints from the specification
 
@@ -20,4 +21,4 @@ Deadline: **December 6th, 2026**.
 - Submission files: `PathNode.h`, `PathNode.cpp`, `Algo.h`, `Algo.cpp`, `main.cpp`, `<StudentID>.pdf`.
 - `printPath` is provided by the LMS and must not be part of the submitted code.
 - Folder `<StudentID>/` compressed as a genuine `.rar` archive named `<StudentID>.rar`.
-- Tie-breaking ambiguities must be aligned with the LMS test cases once the portal opens.
+- Naming, tie-breaking and edge rules follow the course framework test suite (see `docs/DESIGN.md`).

@@ -1,78 +1,67 @@
 # Design Notes
 
+The conventions below are those fixed by the course framework test suite (`tests/`).
+
 ## Shared engine
 
-All tasks reduce to an explicit directed graph `astar::Graph` (adjacency lists plus one
-heuristic value per vertex) and call `astar::search`.
+Every task builds an explicit directed graph `astar::Graph` (adjacency lists plus one heuristic
+value per vertex) and calls `astar::search`.
 
-- Open list: binary heap built on `std::push_heap` / `std::pop_heap` (no `<queue>` on CodeRunner).
-- Ordering: smallest `f`, then smallest `h`, then earliest insertion.
-- Lazy deletion: stale heap entries (`g` larger than the best known) are skipped.
-- No closed set: a vertex is re-opened whenever a cheaper `g` is found, so the search stays
-  correct for inconsistent heuristics (Task 2 and Task 3 metrics are not guaranteed admissible).
-- Output: one `PathNode` per vertex on the path, carrying the final `g`, the vertex `h`
-  and `f = g + h`.
-- Invalid input (out-of-range ids, blocked endpoints) or no path returns `nullptr`.
+- Open list: binary heap on `std::push_heap` / `std::pop_heap` (no `<queue>` on CodeRunner).
+- Ordering: smallest `f`; ties go to the smaller vertex id (grid cell id `x · n + y` for grid
+  tasks); remaining ties (same cell reached with different headings) go to the newest entry.
+- Closed set: a vertex is final once expanded and is never re-opened. With an inadmissible
+  heuristic (Tasks 2–5 can overestimate) the returned path may therefore be suboptimal; the
+  framework expects exactly this behaviour.
+- Lazy deletion: stale heap entries are skipped when popped.
+- Output: one `PathNode` per step with `g`, the vertex `h` and `f = g + h`.
 
 ## Task 1 — Mesh network routing
 
-- Edge `u → v` exists when `weightMatrix[u][v] > 0` and `u ≠ v`.
-- `degree(v)` is the number of positive entries in row `v` (active outgoing links; equal to
-  the undirected degree for symmetric matrices).
-- `Cost(u → v) = weightMatrix[u][v] + 0.1 · degree(v)`.
-- `h(v) = hops(v) · c_min`, where `hops(v)` is the reverse-BFS hop count from `v` to the goal
-  and `c_min` the cheapest edge cost in the network. Every remaining path needs at least
-  `hops(v)` edges costing at least `c_min`, so `h` is admissible and consistent.
-- Node labels are vertex indices (`"0"`, `"1"`, …).
+- Arc `u → v` exists when `weightMatrix[u][v] > 0`, `u ≠ v` (matrix may be directed).
+- `degree(v)` = number of distinct neighbours `u` with `w[v][u] > 0` or `w[u][v] > 0`.
+- `Cost(u → v) = w[u][v] + 0.1 · degree(v)`.
+- `h(v) = hops(v) · w_min`: `hops(v)` is the BFS hop count from `v` to the goal along arc
+  directions, `w_min` the smallest positive latency in the matrix. Admissible and consistent,
+  because every arc costs at least `w_min`.
+- Labels: vertex indices. `start == goal` returns a single node; no path returns `nullptr`.
 
 ## Task 2 — AUV navigation in 3D
 
-- Edge `u → v` exists when `weightMatrix[u][v] > 0` and `u ≠ v`.
 - Step cost `w(u, v) · (1 + |z_v − z_u| / 100)`.
-- Heuristic modes: `1` Manhattan, `2` Euclidean, `3` Chebyshev on `(x, y, z)`; any other mode
-  returns `nullptr`.
-- The metrics are measured in coordinate units while costs are energy units, so admissibility
-  depends on the data; the engine re-opens vertices to remain correct either way.
+- Modes: `1` Manhattan, `2` Euclidean, `3` Chebyshev on `(x, y, z)`.
+- Labels: station coordinates `"(x,y,z)"`.
 
 ## Task 3 — Probabilistic hazard routing
 
-- Edge `u → v` exists when `distMatrix[u][v] > 0` and `u ≠ v`.
-- Step cost `d(u, v) + λ · P_risk(u, v)`; `g` is the expected cost accumulated along the path.
-- Heuristic modes: `1` Manhattan, `2` Euclidean on `(x, y)`.
-- `PathNode::pSafe` stores the survival probability `∏ (1 − P_risk)` accumulated from the start
-  up to that node (`1` at the start). The field sits after `next` so the struct still matches the
-  LMS `printPath` and aggregate initialisation of the five required fields.
-- Break-even example used in the tests: a risky route `d = 10`, total risk `1.0` versus a safe route
-  `d = 14`; the safe route wins as soon as `λ > 4`.
+- Step cost `d(u, v) + λ · P_risk(u, v)`; modes `1` Manhattan, `2` Euclidean on `(x, y)`.
+- `PathNode::pSafe` (framework field, default `1.0`) holds `∏ (1 − P_risk)` from the start.
+- Labels: point coordinates `"(x,y)"`.
 
 ## Task 4 — Game navigation on multi-terrain grid
 
-- Cell `(x, y)` is `mapGrid[x][y]`, `x` is the row (`0 … m−1`), `y` the column (`0 … n−1`);
-  vertex id `x · n + y`.
-- Directions and expansion order: `Up (−1,0)`, `Down (+1,0)`, `Left (0,−1)`, `Right (0,+1)`,
-  `Up-Left`, `Up-Right`, `Down-Left`, `Down-Right`.
-- Entering a cell costs `1.0` (flat), `2.0` (swamp); obstacles (`1`) are never entered.
-  Diagonal moves multiply the cost by `1.5` and require both adjacent cardinal cells
-  `(x+dx, y)` and `(x, y+dy)` to be non-obstacles.
-- Heuristic modes: `1` Manhattan, `2` Chebyshev. Chebyshev is admissible (every move lowers
-  it by at most `1` and costs at least `1`); Manhattan can overestimate after a diagonal step.
-- Labels: the first node is `"Start"`, every following node carries the move that reached it.
+- Cell `(x, y)` is `mapGrid[x][y]`, `x` = row, `y` = column.
+- Neighbour order: Up, Down, Left, Right, Up-Left, Up-Right, Down-Left, Down-Right.
+- Entering flat costs `1`, swamp `2`, obstacles are never entered; diagonal × `1.5` and only
+  when both side cells `(x+dx, y)` and `(x, y+dy)` are not obstacles.
+- Modes: `1` Manhattan, `2` Chebyshev.
+- Output starts with the first move: each node is labelled with the move that reached it.
+  `start == goal` returns `nullptr`.
 
 ## Task 5 — PCB wire routing with bending penalty
 
-- Grid-to-graph: cell `(x, y)` becomes vertex `x · n + y`; every free cell (`pcbGrid ≠ 1`) is
-  linked to its free 4-neighbours with weight `1.0`. The full adjacency is written to
-  `weightMatrix` (cleared first; entries are filled when both ids are below `100`).
-- Direction state: the search runs on the expanded graph `(cell, incoming direction)` with five
-  states per cell (`Up`, `Down`, `Left`, `Right`, none at the start). A transition costs `1.0`
-  plus `B = 0.5` when its direction differs from the incoming one, so the bending penalty is a
-  plain edge weight and A* stays exact. Any state on the exit cell is a goal.
-- Heuristic modes: `1` Manhattan, `2` Chebyshev; both are admissible on a 4-connected grid.
-- Labels are coordinates `"(x,y)"`.
+- Grid-to-graph: cell `(x, y)` → vertex `x · n + y`; every free cell links to its free
+  8-neighbours with weight `1` (straight) or `1.5` (diagonal), written into `weightMatrix`
+  (cleared first). The corner-cutting rule of Task 4 does not apply here.
+- The matrix is built even when no route is searched (`start == exit`, blocked endpoints).
+- Bending penalty `B = 0.5` whenever a move's direction differs from the previous move.
+  The search runs on states `(cell, incoming direction)` (9 per cell: 8 directions plus
+  "none" at the start), so the penalty is an ordinary arc weight. Any state on the exit cell is
+  a goal.
+- Modes: `1` Manhattan, `2` Chebyshev. Output: move labels, as in Task 4.
 
 ## Instrumentation
 
-`astar::expandedCount` holds the number of expansions of the last search and, when
-`astar::eventLog` points to a vector, every push and expansion is appended as
-`{type, node, g, h}` (`type 0` = expand, `1` = push). The hook is idle by default and is only
-used by `tools/report_data.cpp` to produce the traces and benchmark tables of the report.
+`astar::expandedCount` holds the expansions of the last search and, when `astar::eventLog`
+points to a vector, every push and expansion is appended as `{type, node, g, h}`
+(`type 0` = expand, `1` = push). Only `tools/report_data.cpp` uses it.
