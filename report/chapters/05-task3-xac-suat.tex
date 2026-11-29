@@ -27,15 +27,16 @@ Heuristic là khoảng cách Manhattan (\ma{mode} $1$) hoặc Euclid (\ma{mode} 
 \section{Cài đặt}
 \label{sec:t3-cai-dat}
 
-Hàm dựng đồ thị với chi phí \eqref{eq:t3-cost} rồi gọi lõi A*. Sau khi có đường đi,
-$P_{\text{safe}}$ được tích lũy dọc danh sách và ghi vào trường \ma{pSafe} của từng nút, nên nút
+Hàm dựng đồ thị với chi phí \eqref{eq:t3-cost} rồi gọi lõi A*. Tên mỗi nút là tọa độ của điểm,
+ví dụ \ma{(3,-2)}. Sau khi có đường đi,
+$P_{\text{safe}}$ được tích lũy dọc danh sách và ghi vào trường \ma{pSafe} (có sẵn trong \ma{PathNode} của khung) của từng nút, nên nút
 thứ $i$ chứa xác suất an toàn của đoạn đường từ nguồn tới nó (nút đầu bằng $1$, nút cuối là
 $P_{\text{safe}}$ của cả đường).
 
 \begin{khungma}{Algo.cpp (trích findProbabilisticPath)}{C++}
-PathNode* head = toLinkedList(result, graph, indexLabels(result));
+PathNode *head = toLinkedList(result, graph, labels);
 double survival = 1.0;
-PathNode* node = head;
+PathNode *node = head;
 for (size_t i = 0; i < result.nodes.size(); ++i, node = node->next) {
     if (i > 0) survival *= 1.0 - riskMatrix[result.nodes[i - 1]][result.nodes[i]];
     node->pSafe = survival;

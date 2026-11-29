@@ -90,30 +90,27 @@ metric:
 \section{Cấu trúc dữ liệu chung \ma{PathNode}}
 \label{sec:pathnode}
 
-Lời giải của mọi task được biểu diễn bằng danh sách liên kết đơn theo đúng đặc tả. Ngoài năm
-trường bắt buộc, struct có thêm trường \ma{pSafe} đặt \emph{sau} \ma{next} để lưu xác suất an
-toàn tích lũy của Task~3; vị trí này giữ nguyên thứ tự khởi tạo của năm trường bắt buộc nên
-tương thích với hàm \ma{printPath} của LMS.
+Lời giải của mọi task được biểu diễn bằng danh sách liên kết đơn do bộ khung cung cấp. Ngoài năm
+trường bắt buộc, struct có trường \ma{pSafe} (mặc định $1{,}0$) để lưu xác suất an toàn tích lũy
+của Task~3; hai hàm \ma{printPath} và \ma{freePath} cũng nằm sẵn trong \ma{PathNode.cpp}.
 
-\begin{khungma}{PathNode.h}{C++}
-struct PathNode {
-    std::string name;
-    double f;
+\begin{khungma}{PathNode.h (bộ khung)}{C++}
+struct PathNode
+{
+    std::string name;   // chi so dinh, toa do hoac huong di chuyen
+    double f;           // f(n) = g(n) + h(n)
     double g;
     double h;
-    PathNode* next;
-    double pSafe;
+    PathNode *next;
+    double pSafe = 1.0; // Task 3
 };
 
-PathNode* createPathNode(const std::string& name, double g, double h);
-void appendPathNode(PathNode*& head, PathNode*& tail, PathNode* node);
-int pathLength(const PathNode* head);
-const PathNode* pathTail(const PathNode* head);
-void freePath(PathNode* head);
+void printPath(PathNode *head);
+void freePath(PathNode *head);
 \end{khungma}
 
-Hàm \ma{createPathNode} luôn đặt $f = g + h$ nên ba giá trị không thể lệch nhau; nối đuôi dùng
-con trỏ \ma{tail} nên dựng danh sách $k$ nút tốn $O(k)$.
+Trong \ma{Algo.cpp}, hàm nội bộ \ma{makeNode} tạo nút và luôn đặt $f = g + h$ nên ba giá trị
+không thể lệch nhau; danh sách được nối đuôi bằng con trỏ \ma{tail}, dựng $k$ nút tốn $O(k)$.
 
 \section{Lõi A* dùng chung}
 \label{sec:loi}
@@ -127,13 +124,14 @@ function Search($G$, $s$, Goal)
     $g[v] \gets +\infty$ for each $v$;  $g[s] \gets 0$;  parent$[s] \gets$ nil
     push $(s, g = 0, h[s])$ into OPEN
     while OPEN not empty
-        $(u, g_u) \gets$ pop entry with smallest ($f$, then $h$, then insertion order)
-        if $g_u > g[u]$ then continue            // stale entry (lazy deletion)
+        $(u, g_u) \gets$ pop entry with smallest ($f$, then vertex id, then newest)
+        if $u$ closed or $g_u > g[u]$ then continue   // stale entry
+        mark $u$ closed
         if $u \in$ Goal then return path rebuilt from parent
-        for each arc $(u, v)$ with cost $c$
+        for each arc $(u, v)$ with cost $c$, $v$ not closed
             if $g[u] + c < g[v]$ then
                 $g[v] \gets g[u] + c$;  parent$[v] \gets u$
-                push $(v, g[v], h[v])$ into OPEN   // may re-open $v$
+                push $(v, g[v], h[v])$ into OPEN
     return no path
 \end{lstlisting}
 
@@ -142,17 +140,20 @@ Các quyết định thiết kế chính:
   \item \textbf{Hàng đợi ưu tiên.} Môi trường không cho dùng \ma{<queue>}, nên \OPEN{} là đống
         nhị phân trên \ma{std::vector} với \ma{std::push_heap}/\ma{std::pop_heap} của
         \ma{<algorithm>}; mỗi thao tác tốn $O(\log |\OPEN|)$.
-  \item \textbf{Phá hòa cố định.} Khi $f$ bằng nhau (sai số $10^{-9}$), ưu tiên $h$ nhỏ hơn
-        (gần đích hơn), sau đó ưu tiên phần tử được đưa vào trước. Kết quả vì thế tất định.
+  \item \textbf{Phá hòa cố định.} Khi $f$ bằng nhau (sai số $10^{-9}$), ưu tiên đỉnh có chỉ số
+        nhỏ hơn (với lưới là ô có $x \cdot n + y$ nhỏ hơn); nếu vẫn hòa, tức cùng một ô nhưng khác
+        hướng vào ở Task~5, ưu tiên phần tử vừa được đưa vào. Quy tắc này cho kết quả tất định và
+        khớp đúng các đầu ra mong đợi của bộ kiểm thử.
   \item \textbf{Xóa lười.} Thay vì giảm khóa, mỗi lần cải thiện $g[v]$ ta đẩy một bản ghi mới;
         bản ghi cũ bị bỏ qua khi lấy ra vì $g_u > g[u]$.
-  \item \textbf{Cho phép mở lại.} Không dùng tập đóng: đỉnh đã mở rộng vẫn được đưa lại vào
-        \OPEN{} nếu tìm được $g$ tốt hơn. Với heuristic nhất quán điều này không bao giờ xảy ra
-        (Định lý~\ref{dl:toi-uu}(iii)); với heuristic chỉ chấp nhận được, nó bảo đảm tính tối ưu
-        (Định lý~\ref{dl:toi-uu}(ii)).
+  \item \textbf{Tập đóng.} Đỉnh đã mở rộng là cố định, không được mở lại. Với heuristic nhất quán
+        điều này không làm mất tối ưu (Định lý~\ref{dl:toi-uu}(iii)); với heuristic đánh giá quá
+        (Manhattan ở Task~2, 4, 5 trong một số trường hợp), A* có thể trả về đường kém hơn tối ưu.
+        Bộ kiểm thử của khung kỳ vọng đúng hành vi này, ví dụ \ma{task2_test_001},
+        \ma{task5_test_014}.
   \item \textbf{Đầu vào không hợp lệ.} Chỉ số ngoài phạm vi, \ma{mode} sai, điểm đầu/cuối là
-        vật cản hoặc không có đường đi đều trả về \ma{nullptr}. Khi điểm đầu trùng đích, danh
-        sách chỉ có một nút với $g = 0$.
+        vật cản hoặc không có đường đi đều trả về \ma{nullptr}. Khi điểm đầu trùng đích, Task~1--3
+        trả về một nút với $g = 0$, còn Task~4--5 (danh sách là các bước đi) trả về \ma{nullptr}.
 \end{dssao}
 
 Với heuristic nhất quán, mỗi đỉnh được mở rộng không quá một lần và mỗi cung được nới lỏng
@@ -162,8 +163,11 @@ $O(|V| + |E|)$ bộ nhớ \cite{cormen2022}.
 \section{Phương pháp kiểm chứng}
 \label{sec:kiem-chung}
 
-Bộ kiểm thử trong \ma{tests/} gồm 23 ca: các ví dụ tính tay cho từng task, các trường hợp biên
-(điểm đầu trùng đích, không có đường, chỉ số và chế độ không hợp lệ) và các phép thử ngẫu nhiên
-so sánh chi phí của A* với Dijkstra cài độc lập cho Task~1 (30 mạng), Task~4 với Chebyshev
-(40 bản đồ) và Task~5 (30 bảng mạch). Script \ma{check_headers.sh} bảo đảm mã nộp chỉ dùng sáu
-thư viện được phép, và GitHub Actions chạy lại toàn bộ ở chuẩn C++11 và C++17 sau mỗi lần đẩy mã.
+Bộ kiểm thử doctest của khung gồm 83 ca chia theo năm \textit{test suite} \ma{TASK_1}--\ma{TASK_5}:
+các ví dụ nhỏ có chú thích ý đồ (mạng có hub, đồ thị có hướng, đầm lầy, luật cắt góc, vật cản
+buộc bẻ góc\ldots), các trường hợp biên (điểm đầu trùng đích, không có đường đi) và các bộ dữ liệu
+lớn đọc từ \ma{tests/input/}. Mỗi ca so sánh nguyên văn chuỗi do \ma{printPath} in ra, nên tên
+nút, thứ tự nút và cả giá trị $f, g, h$ đều phải khớp. Chương trình qua đủ 83/83 ca và 330/330
+phép kiểm tra. Script \ma{check_headers.sh} bảo đảm mã nộp chỉ dùng sáu thư viện được phép;
+GitHub Actions biên dịch nghiêm ngặt (\ma{-Wall -Wextra -pedantic -Werror}) và chạy lại toàn bộ
+kiểm thử ở chuẩn C++11 và C++17 sau mỗi lần đẩy mã.

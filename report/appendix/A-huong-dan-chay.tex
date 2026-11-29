@@ -6,40 +6,41 @@
 
 \section{Biên dịch và chạy}
 
-\begin{khungbash}[Các lệnh chính]
-$ make                # biên dịch chương trình mẫu build/main
-$ make run            # chạy main.cpp với dữ liệu mẫu của cả 5 task
-$ make test           # kiểm tra thư viện được phép + 23 ca kiểm thử
-$ make report-data    # sinh lại docs/report_data.txt (vết và bảng số của báo cáo)
-$ scripts/package.sh <MSSV>   # tạo dist/<MSSV>.rar để nộp
+Lệnh của bộ khung, chạy tại thư mục gốc của kho mã (hoặc trong Dev Container):
+
+\begin{khungbash}[Kiểm thử bằng bộ khung]
+$ g++ -o main_debug src/*.cpp tests/*.cpp -I . -std=c++11
+$ ./main_debug                          # toàn bộ 83 ca
+$ ./main_debug --test-suite="TASK_3"    # một task
+$ ./main_debug --test-case="task4_test_005"
 \end{khungbash}
 
-Biên dịch thủ công không cần \ma{make}:
-
-\begin{khungbash}[Biên dịch trực tiếp]
-$ g++ -std=c++11 -O2 -Isrc src/PathNode.cpp src/Algo.cpp src/main.cpp -o main
-$ ./main
+\begin{khungbash}[Các lệnh make]
+$ make test           # kiểm tra thư viện được phép + 83 ca của khung
+$ make demo           # biên dịch và chạy demo/main.cpp
+$ make report-data    # sinh lại docs/report_data.txt (vết và bảng số của báo cáo)
+$ scripts/package.sh <MSSV>   # tạo dist/<MSSV>.rar để nộp
 \end{khungbash}
 
 \section{Tương thích với CodeRunner}
 
 \begin{itemize}
-  \item \ma{Algo.cpp} và \ma{PathNode.cpp} chỉ dùng \ma{<string>}, \ma{<vector>},
-        \ma{<cmath>}, \ma{<algorithm>}; \ma{main.cpp} dùng thêm \ma{<iostream>}.
-  \item Hàm \ma{printPath} chỉ được định nghĩa trong \ma{main.cpp}, không có trong mã nộp
-        CodeRunner, đúng yêu cầu của đề.
+  \item \ma{Algo.h} giữ nguyên phần khai báo thư viện của khung (\ma{<iostream>}, \ma{<fstream>},
+        \ma{<string>}, \ma{<cmath>}, \ma{<vector>}, \ma{<algorithm>}); \ma{Algo.cpp} không thêm thư
+        viện nào khác.
+  \item \ma{PathNode.h} và \ma{PathNode.cpp} lấy nguyên từ khung, gồm \ma{printPath} và
+        \ma{freePath}; \ma{demo/main.cpp} chỉ gọi lại hai hàm này.
   \item Các biến \ma{astar::expandedCount} và \ma{astar::eventLog} chỉ phục vụ đo đạc; khi
         \ma{eventLog} rỗng (mặc định), chi phí thêm là một phép so sánh con trỏ mỗi lần ghi.
 \end{itemize}
 
 \section{Đầu ra mẫu}
 
-Trích đầu ra của \ma{make run} cho Task 4 (đầy đủ trong \ma{docs/sample_output.txt}):
+Trích đầu ra của \ma{make demo} cho Task 4 và Task 5 (đầy đủ trong \ma{docs/sample_output.txt}):
 
-\begin{khungbash}[make run (trích)]
+\begin{khungbash}[make demo (trích)]
 === Task 4: Game grid (0,0) -> (4,4) (Chebyshev) ===
 Solution Path:
-Node: Start | f: 4 | g: 0 | h: 4
 Node: Right | f: 5 | g: 1 | h: 4
 Node: Right | f: 6 | g: 2 | h: 4
 Node: Right | f: 7 | g: 3 | h: 4
@@ -47,4 +48,11 @@ Node: Down-Right | f: 7.5 | g: 4.5 | h: 3
 Node: Down | f: 7.5 | g: 5.5 | h: 2
 Node: Down | f: 7.5 | g: 6.5 | h: 1
 Node: Down | f: 7.5 | g: 7.5 | h: 0
+
+=== Task 5: PCB trace (0,0) -> (3,3) (Manhattan) ===
+Solution Path:
+Node: Down | f: 6 | g: 1 | h: 5
+Node: Down-Right | f: 6 | g: 3 | h: 3
+Node: Down-Right | f: 5.5 | g: 4.5 | h: 1
+Node: Right | f: 6 | g: 6 | h: 0
 \end{khungbash}

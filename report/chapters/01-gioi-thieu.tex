@@ -38,25 +38,31 @@ xuất phát tới đích.
   \item Xây dựng \nhanmanh{một lõi A* dùng chung} cho cả năm bài, tuân thủ ràng buộc thư viện.
   \item Đáp ứng các yêu cầu báo cáo riêng của từng task: vết thực thi bằng tay, so sánh
         heuristic, phân tích tham số $\lambda$ và mô tả biến đổi lưới sang đồ thị.
-  \item Kiểm chứng tính đúng đắn bằng kiểm thử tự động và đối chiếu với Dijkstra.
+  \item Vượt qua toàn bộ bộ kiểm thử của khung bài tập và giải thích các trường hợp heuristic
+        làm A* trả về đường không tối ưu.
 \end{itemize}
 
 \section{Tổ chức mã nguồn}
 \label{sec:to-chuc}
 
-Mã nguồn được quản lý bằng Git, chia thành các thư mục theo vai trò:
+Mã nguồn được xây dựng trên \nhanmanh{bộ khung của môn học}: \ma{src/PathNode.h},
+\ma{src/PathNode.cpp} (có sẵn \ma{printPath}, \ma{freePath} và trường \ma{pSafe}), bộ kiểm thử
+doctest cùng dữ liệu đầu vào trong \ma{tests/}, cấu hình Dev Container và VS Code. Kho mã được quản
+lý bằng Git, chia thư mục theo vai trò:
 
 \begin{khungbash}[Cấu trúc kho mã A-star-Algorithms]
-src/       PathNode.h  PathNode.cpp  Algo.h  Algo.cpp  main.cpp
-tests/     bộ kiểm thử tự viết (23 ca) + oracle Dijkstra
+src/       PathNode.h  PathNode.cpp (của khung)  Algo.h  Algo.cpp
+tests/     bộ kiểm thử doctest của khung (83 ca) + dữ liệu input/
+demo/      main.cpp: chương trình minh họa (nộp dưới tên main.cpp)
 tools/     report_data.cpp: sinh vết thực thi và số liệu cho báo cáo
 docs/      MILESTONES.md  DESIGN.md  sample_output.txt  report_data.txt
 report/    mã nguồn LaTeX của báo cáo này
 scripts/   check_headers.sh  package.sh
 \end{khungbash}
 
-Năm tệp trong \ma{src/} là các tệp nộp bài; \ma{make test} vừa kiểm tra danh sách thư viện
-được phép vừa chạy toàn bộ kiểm thử. Mọi bảng số và vết thực thi trong báo cáo được sinh bởi
+Các tệp trong \ma{src/} cùng \ma{demo/main.cpp} là các tệp nộp bài. Lệnh của khung
+\ma{g++ -o main_debug src/*.cpp tests/*.cpp -I . -std=c++11} biên dịch toàn bộ kiểm thử;
+\ma{make test} làm việc này kèm bước kiểm tra danh sách thư viện được phép. Mọi bảng số và vết thực thi trong báo cáo được sinh bởi
 \ma{make report-data}, do đó có thể tái lập chính xác (\PhuLuc{app:huong-dan}).
 
 \section{Bố cục báo cáo}

@@ -17,7 +17,8 @@ theo phương thẳng đứng tốn thêm năng lượng tỉ lệ với chênh 
 \end{equation}
 Vì $c(u, v) \ge w(u, v) > 0$, đồ thị có trọng số dương và A* luôn dừng. Heuristic là khoảng
 cách 3D từ trạm hiện tại tới trạm đích theo ba chế độ của \eqref{eq:metric}:
-\ma{mode} $= 1$ Manhattan, $2$ Euclid, $3$ Chebyshev; chế độ khác trả về \ma{nullptr}.
+\ma{mode} $= 1$ Manhattan, $2$ Euclid, $3$ Chebyshev; chế độ khác trả về \ma{nullptr}. Theo bộ
+khung, mỗi nút trong danh sách kết quả mang tên là tọa độ của trạm, ví dụ \ma{(5,1,0)}.
 
 \begin{khungma}{Algo.cpp (trích findAUVPath)}{C++}
 for (int u = 0; u < MAX_NODES; ++u) {
@@ -26,9 +27,9 @@ for (int u = 0; u < MAX_NODES; ++u) {
         double depthChange = std::fabs(static_cast<double>(coords[v][2] - coords[u][2]));
         graph.addEdge(u, v, weightMatrix[u][v] * (1.0 + depthChange / 100.0));
     }
-    graph.h[u] = distance(metric, coords[u][0] - coords[goalPoint][0],
-                          coords[u][1] - coords[goalPoint][1],
-                          coords[u][2] - coords[goalPoint][2]);
+    graph.h[u] = metricDistance(metric, coords[u][0] - coords[goalPoint][0],
+                                coords[u][1] - coords[goalPoint][1],
+                                coords[u][2] - coords[goalPoint][2]);
 }
 \end{khungma}
 
@@ -97,6 +98,11 @@ $3 \to 4$ cũng dài $20{,}45$ đơn vị nhưng chỉ tốn $4{,}8$). Cả ba c
   là hệ quả của Định lý~\ref{dl:toi-uu}: bảo đảm tối ưu chỉ có khi heuristic chấp nhận được.
 \end{canhbao}
 
+Bộ kiểm thử của khung cũng chứa đúng hiện tượng này. Ở \ma{task2_test_001} (Manhattan), đầu ra
+mong đợi là $0 \to 2 \to 4$ với $g = 12{,}5$, trong khi đường $0 \to 1 \to 2 \to 4$ chỉ tốn
+$3 \cdot 1{,}3 + 2 \cdot 1{,}3 + 5 \cdot 1{,}1 = 12$: trạm 1 ở độ sâu 30 nên $h_M(1) = 27$ đẩy
+$f(1) = 30{,}9$ vượt quá $f$ của đích, và với tập đóng A* dừng ngay khi lấy đích ra.
+
 \section{So sánh thực nghiệm}
 \label{sec:t2-thuc-nghiem}
 
@@ -122,7 +128,7 @@ $[0, 100) \times [0, 100) \times [0, 60)$; mỗi trạm được nối với 4 t
   & & & Chebyshev & \otot 102,62 & 0\% & 10 \\
   \midrule
   \multirow{3}{*}{C3} & \multirow{3}{*}{90} & \multirow{3}{*}{129,52}
-     & Manhattan & \oxau 129,80 & \oxau +0,22\% & 13 \\
+     & Manhattan & \oxau 129,80 & \oxau +0,22\% & 12 \\
   & & & Euclid    & \otot 129,52 & 0\% & 25 \\
   & & & Chebyshev & \otot 129,52 & 0\% & 35 \\
   \midrule
@@ -135,7 +141,7 @@ $[0, 100) \times [0, 100) \times [0, 60)$; mỗi trạm được nối với 4 t
 
 \begin{hangchiso}[3]
   \ChiSo[xanhla]{0\%}{sai lệch của Euclid và Chebyshev trên mọi bộ liên kết}
-  \ChiSo[cam]{$-48\%$}{số đỉnh mở rộng của Manhattan so với Euclid ở C3}
+  \ChiSo[cam]{$-52\%$}{số đỉnh mở rộng của Manhattan so với Euclid ở C3}
   \ChiSo[do]{+53\%}{sai lệch lớn nhất khi chi phí tách rời tọa độ (C4)}
 \end{hangchiso}
 
@@ -150,7 +156,7 @@ $[0, 100) \times [0, 100) \times [0, 60)$; mỗi trạm được nối với 4 t
   \end{dsdung}}
 {Manhattan}{
   \begin{dsdung}
-    \item Lớn nhất trong ba metric nên định hướng mạnh nhất, mở rộng ít đỉnh nhất (6, 10, 13).
+    \item Lớn nhất trong ba metric nên định hướng mạnh nhất, mở rộng ít đỉnh nhất (10, 6, 12).
   \end{dsdung}
   \begin{dssai}
     \item Không chấp nhận được khi $\alpha < \sqrt{3}$: lệch $+1{,}65\%$ (C1) và $+0{,}22\%$ (C3).

@@ -23,15 +23,17 @@ và $g(n)$ là tổng các $c(u, v)$ dọc đường đi từ nguồn tới $n$.
 \section{Tính bậc của đỉnh từ ma trận kề}
 \label{sec:t1-bac}
 
-Bậc của $v$ là số liên kết đang hoạt động xuất phát từ $v$, tức số phần tử dương trên hàng $v$
-của ma trận:
+Bậc của $v$ là số nút đang có kết nối với $v$ theo \emph{bất kỳ chiều nào}, tức số chỉ số $u$
+mà phần tử ở hàng $v$ hoặc cột $v$ của ma trận dương:
 \begin{equation}
-  \degr(v) = \big|\{\, u \in V : u \ne v,\ L(v, u) > 0 \,\}\big|.
+  \degr(v) = \big|\{\, u \in V : u \ne v,\ L(v, u) > 0 \ \text{hoặc}\ L(u, v) > 0 \,\}\big|.
   \label{eq:t1-deg}
 \end{equation}
 Với mạng vô hướng (ma trận đối xứng), đại lượng này trùng với bậc thông thường của đồ thị
-\cite{rosen2019}. Phần tử đường chéo bị bỏ qua để một giá trị $L(v, v) \ne 0$ lỡ có trong dữ
-liệu không bị đếm như một kết nối.
+\cite{rosen2019}; với ma trận có hướng, mỗi nút láng giềng chỉ được đếm một lần dù liên kết hai
+chiều. Chẳng hạn ở \ma{task1_test_006}, nút 2 chỉ có cung ra $2 \to 3$ và cung vào $0 \to 2$ nên
+$\degr(2) = 2$ và $c(0, 2) = 2 + 0{,}2 = 2{,}2$, đúng với đầu ra mong đợi. Phần tử đường chéo bị
+bỏ qua để một giá trị $L(v, v) \ne 0$ lỡ có trong dữ liệu không bị đếm như một kết nối.
 
 Thay vì đếm lại $\degr(v)$ mỗi khi nới lỏng một cung, chương trình duyệt ma trận \emph{một lần}
 trước khi tìm kiếm ($O(|V|^2) = 10^4$ phép so sánh), lưu kết quả vào mảng \ma{degree}, rồi dùng
@@ -39,18 +41,19 @@ nó để tính sẵn chi phí \eqref{eq:t1-cost} của mọi cung khi dựng da
 việc lấy chi phí một cung vì thế chỉ tốn $O(1)$.
 
 \begin{khungma}{Algo.cpp (trích findMeshPath)}{C++}
-std::vector<int> degree(MAX_NODES, 0);
+vector<int> degree(MAX_NODES, 0);
+double minLatency = INF;
+for (int u = 0; u < MAX_NODES; ++u) {
+    for (int v = 0; v < MAX_NODES; ++v) {
+        if (u == v) continue;
+        if (weightMatrix[u][v] > 0 || weightMatrix[v][u] > 0) ++degree[u];
+        if (weightMatrix[u][v] > 0) minLatency = min(minLatency, weightMatrix[u][v]);
+    }
+}
 for (int u = 0; u < MAX_NODES; ++u)
     for (int v = 0; v < MAX_NODES; ++v)
-        if (u != v && weightMatrix[u][v] > 0) ++degree[u];
-
-for (int u = 0; u < MAX_NODES; ++u)
-    for (int v = 0; v < MAX_NODES; ++v) {
-        if (u == v || weightMatrix[u][v] <= 0) continue;
-        double cost = weightMatrix[u][v] + 0.1 * degree[v];
-        graph.addEdge(u, v, cost);
-        minStepCost = std::min(minStepCost, cost);
-    }
+        if (u != v && weightMatrix[u][v] > 0)
+            graph.addEdge(u, v, weightMatrix[u][v] + 0.1 * degree[v]);
 \end{khungma}
 
 \section{Xây dựng heuristic}
@@ -61,10 +64,11 @@ lượng tính được trên chính đồ thị:
 \begin{itemize}
   \item $\hops(v)$: số cung ít nhất từ $v$ tới đích, tìm bằng BFS trên đồ thị đảo chiều xuất
         phát từ đích, $O(|V| + |E|)$;
-  \item $c_{\min} = \min_{(u, v) \in E} c(u, v)$: chi phí cung nhỏ nhất của toàn mạng.
+  \item $L_{\min} = \min_{(u, v) \in E} L(u, v)$: độ trễ cơ sở nhỏ nhất của toàn mạng, lấy ngay
+        trong vòng duyệt tính bậc.
 \end{itemize}
 \begin{equation}
-  \NoiBat{h(v) = \hops(v) \cdot c_{\min}}, \qquad
+  \NoiBat{h(v) = \hops(v) \cdot L_{\min}}, \qquad
   h(v) = +\infty \text{ nếu } v \text{ không tới được đích}.
   \label{eq:t1-h}
 \end{equation}
@@ -74,16 +78,19 @@ lượng tính được trên chính đồ thị:
 \end{dinhly}
 
 \begin{loigiai}
-  $h(t) = 0 \cdot c_{\min} = 0$. Với mỗi cung $(u, v)$, một đường ngắn nhất (theo số cung) từ
-  $v$ tới đích nối sau cung $(u, v)$ cho $\hops(u) \le \hops(v) + 1$. Vì $c(u, v) \ge c_{\min}$,
+  $h(t) = 0 \cdot L_{\min} = 0$. Với mỗi cung $(u, v)$, một đường ngắn nhất (theo số cung) từ
+  $v$ tới đích nối sau cung $(u, v)$ cho $\hops(u) \le \hops(v) + 1$. Vì
+  $c(u, v) = L(u, v) + 0{,}1\degr(v) \ge L_{\min}$,
   \[
-    h(u) = \hops(u)\, c_{\min} \le c_{\min} + \hops(v)\, c_{\min} \le c(u, v) + h(v).
+    h(u) = \hops(u)\, L_{\min} \le L_{\min} + \hops(v)\, L_{\min} \le c(u, v) + h(v).
   \]
   Nếu $v$ không tới được đích thì vế phải bằng $+\infty$; nếu $u$ không tới được đích thì mọi
   đỉnh kề sau $u$ cũng vậy và $u$ không bao giờ nằm trên lời giải.
 \end{loigiai}
 
-Heuristic này mạnh hơn $h \equiv 0$ của Dijkstra (đỉnh ở xa đích theo số bước bị đẩy lùi) nhưng
+Vì $L_{\min}$ không tính phần phạt tắc nghẽn, cận dưới này hơi lỏng hơn so với dùng chi phí cung
+nhỏ nhất, nhưng đúng là công thức mà bộ kiểm thử kỳ vọng: ở \ma{task1_test_003} các độ trễ nhỏ
+nhất là $0{,}5$ và nút cách đích 6 bước có $h = 3$. Heuristic này mạnh hơn $h \equiv 0$ của Dijkstra (đỉnh ở xa đích theo số bước bị đẩy lùi) nhưng
 không bao giờ đánh giá quá chi phí thật. Nếu $\hops(\text{nguồn})$ không xác định, hàm trả về
 \ma{nullptr} ngay mà không cần chạy A*.
 
@@ -114,37 +121,37 @@ nút $0$ tới nút $4$.
 \end{figure}
 
 \paragraph{Bước 1 — bậc, chi phí cung và heuristic} Áp dụng \eqref{eq:t1-deg} và
-\eqref{eq:t1-cost}, phạt đi vào mỗi nút là $0{,}1\cdot\degr(v)$. Cung rẻ nhất là
-$1 \to 0$ với $c = 1 + 0{,}2 = 1{,}2$ nên $c_{\min} = 1{,}2$. BFS ngược từ nút 4 cho
-$\hops = (2, 2, 1, 1, 0)$.
+\eqref{eq:t1-cost}, phạt đi vào mỗi nút là $0{,}1\cdot\degr(v)$. Độ trễ nhỏ nhất của mạng là
+$L_{\min} = 1$. BFS ngược từ nút 4 cho $\hops = (2, 2, 1, 1, 0)$ nên $h = \hops$.
 
 \begin{bangbieu}{Bậc, phạt tắc nghẽn và heuristic của mạng mẫu}{tab:t1-deg}{C{1.6cm} Y C{1.6cm} C{2cm} C{1.6cm} C{1.6cm}}
   \hangtieude \thead{Nút $v$} & \thead{Kề với} & \thead{$\degr(v)$} & \thead{Phạt vào $v$} & \thead{$\hops(v)$} & \thead{$h(v)$} \\
   \midrule
-  0 & 1, 2       & 2 & 0,2 & 2 & 2,4 \\
-  1 & 0, 2, 3    & 3 & 0,3 & 2 & 2,4 \\
-  2 & 0, 1, 3, 4 & 4 & 0,4 & 1 & 1,2 \\
-  3 & 1, 2, 4    & 3 & 0,3 & 1 & 1,2 \\
-  4 & 2, 3       & 2 & 0,2 & 0 & 0   \\
+  0 & 1, 2       & 2 & 0,2 & 2 & 2 \\
+  1 & 0, 2, 3    & 3 & 0,3 & 2 & 2 \\
+  2 & 0, 1, 3, 4 & 4 & 0,4 & 1 & 1 \\
+  3 & 1, 2, 4    & 3 & 0,3 & 1 & 1 \\
+  4 & 2, 3       & 2 & 0,2 & 0 & 0 \\
 \end{bangbieu}
 
 \paragraph{Bước 2 — các vòng lặp A*} Mỗi phần tử của \OPEN{} được viết dưới dạng
-$v\,(g, h, f)$; phần tử đã lỗi thời do bị thay bằng $g$ tốt hơn được ghi màu xám kèm chỉ số ``cũ.
+$v\,(g; h; f)$; phần tử đã lỗi thời do bị thay bằng $g$ tốt hơn được ghi màu xám kèm chỉ số ``cũ''.
+Cung đi vào nút đã đóng (đã mở rộng) bị bỏ qua.
 
-\begin{bangbieu}{Vết thực thi A* cho Task 1, nguồn 0, đích 4}{tab:t1-vet}{C{0.8cm} C{2.6cm} Y L{4.3cm}}
-  \hangtieude \thead{Vòng} & \thead{Mở rộng\\$v\,(g, h, f)$} & \thead{Nới lỏng các cung ra} & \thead{\OPEN{} sau vòng lặp} \\
+\begin{bangbieu}{Vết thực thi A* cho Task 1, nguồn 0, đích 4}{tab:t1-vet}{C{0.8cm} C{2.4cm} Y L{4.3cm}}
+  \hangtieude \thead{Vòng} & \thead{Mở rộng\\$v\,(g; h; f)$} & \thead{Nới lỏng các cung ra} & \thead{\OPEN{} sau vòng lặp} \\
   \midrule
-  1 & $0\,(0;\ 2{,}4;\ 2{,}4)$ &
+  1 & $0\,(0;\ 2;\ 2)$ &
       $1$: $0 + 1{,}3 = 1{,}3$ \dung;\ \ $2$: $0 + 4{,}4 = 4{,}4$ \dung &
-      $1\,(1{,}3;\ 2{,}4;\ 3{,}7)$, $2\,(4{,}4;\ 1{,}2;\ 5{,}6)$ \\
-  2 & $1\,(1{,}3;\ 2{,}4;\ 3{,}7)$ &
-      $0$: $2{,}5 \ge 0$ \sai;\ \ $2$: $1{,}3 + 1{,}4 = 2{,}7 < 4{,}4$ \dung;\ \ $3$: $1{,}3 + 5{,}3 = 6{,}6$ \dung &
-      $2\,(2{,}7;\ 1{,}2;\ 3{,}9)$, $3\,(6{,}6;\ 1{,}2;\ 7{,}8)$, \cu{$2\,(4{,}4)$} \\
-  3 & $2\,(2{,}7;\ 1{,}2;\ 3{,}9)$ &
-      $0, 1$: không tốt hơn \sai;\ \ $3$: $2{,}7 + 1{,}3 = 4{,}0 < 6{,}6$ \dung;\ \ $4$: $2{,}7 + 6{,}2 = 8{,}9$ \dung &
-      $3\,(4{,}0;\ 1{,}2;\ 5{,}2)$, $4\,(8{,}9;\ 0;\ 8{,}9)$, \cu{$3\,(6{,}6)$} \\
-  4 & $3\,(4{,}0;\ 1{,}2;\ 5{,}2)$ &
-      $1, 2$: không tốt hơn \sai;\ \ $4$: $4{,}0 + 2{,}2 = 6{,}2 < 8{,}9$ \dung &
+      $1\,(1{,}3;\ 2;\ 3{,}3)$, $2\,(4{,}4;\ 1;\ 5{,}4)$ \\
+  2 & $1\,(1{,}3;\ 2;\ 3{,}3)$ &
+      $0$: đã đóng \sai;\ \ $2$: $1{,}3 + 1{,}4 = 2{,}7 < 4{,}4$ \dung;\ \ $3$: $1{,}3 + 5{,}3 = 6{,}6$ \dung &
+      $2\,(2{,}7;\ 1;\ 3{,}7)$, $3\,(6{,}6;\ 1;\ 7{,}6)$, \cu{$2\,(4{,}4)$} \\
+  3 & $2\,(2{,}7;\ 1;\ 3{,}7)$ &
+      $0, 1$: đã đóng \sai;\ \ $3$: $2{,}7 + 1{,}3 = 4{,}0 < 6{,}6$ \dung;\ \ $4$: $2{,}7 + 6{,}2 = 8{,}9$ \dung &
+      $3\,(4;\ 1;\ 5)$, $4\,(8{,}9;\ 0;\ 8{,}9)$, \cu{$3\,(6{,}6)$} \\
+  4 & $3\,(4;\ 1;\ 5)$ &
+      $1, 2$: đã đóng \sai;\ \ $4$: $4 + 2{,}2 = 6{,}2 < 8{,}9$ \dung &
       $4\,(6{,}2;\ 0;\ 6{,}2)$, \cu{$4\,(8{,}9)$} \\
   5 & $4\,(6{,}2;\ 0;\ 6{,}2)$ & Đích được lấy ra, dừng & --- \\
 \end{bangbieu}
@@ -155,15 +162,17 @@ $v\,(g, h, f)$; phần tử đã lỗi thời do bị thay bằng $g$ tốt hơn
   5 nút, khớp với đầu ra của chương trình:
   \begin{center}\small\ttfamily
   \begin{tabular}{l}
-    Node: 0 | f: 2.4 | g: 0 | h: 2.4\\
-    Node: 1 | f: 3.7 | g: 1.3 | h: 2.4\\
-    Node: 2 | f: 3.9 | g: 2.7 | h: 1.2\\
-    Node: 3 | f: 5.2 | g: 4 | h: 1.2\\
+    Node: 0 | f: 2 | g: 0 | h: 2\\
+    Node: 1 | f: 3.3 | g: 1.3 | h: 2\\
+    Node: 2 | f: 3.7 | g: 2.7 | h: 1\\
+    Node: 3 | f: 5 | g: 4 | h: 1\\
     Node: 4 | f: 6.2 | g: 6.2 | h: 0
   \end{tabular}
   \end{center}
 \end{ketqua}
 
-Có thể thấy giá trị $f$ của các nút được mở rộng là $2{,}4 \le 3{,}7 \le 3{,}9 \le 5{,}2 \le
-6{,}2$, đúng tính chất không giảm của heuristic nhất quán; không nút nào bị mở rộng hai lần. Cung
-trực tiếp $2 \to 4$ có độ trễ $6$ bị loại vì $f = 8{,}9$ lớn hơn chi phí của đường qua nút 3.
+Giá trị $f$ của các nút được mở rộng là $2 \le 3{,}3 \le 3{,}7 \le 5 \le 6{,}2$, đúng tính chất
+không giảm của heuristic nhất quán; không nút nào bị mở rộng hai lần. Cung trực tiếp $2 \to 4$
+có độ trễ $6$ bị loại vì $f = 8{,}9$ lớn hơn chi phí của đường qua nút 3. Nhận xét tương tự đúng
+với 18 ca \ma{TASK_1} của bộ kiểm thử, trong đó có mạng có hướng, nút hub bậc 6 và các mạng
+30--100 nút đọc từ tệp.
