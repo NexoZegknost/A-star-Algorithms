@@ -19,7 +19,9 @@ value per vertex) and calls `astar::search`.
 ## Task 1 — Mesh network routing
 
 - Arc `u → v` exists when `weightMatrix[u][v] > 0`, `u ≠ v` (matrix may be directed).
-- `degree(v)` = number of distinct neighbours `u` with `w[v][u] > 0` or `w[u][v] > 0`.
+- `degree(v)` = number of positive entries in row `v` (outgoing links), as confirmed by the LMS
+  CodeRunner; the framework case `task1_test_006` (directed matrix) expects the undirected count
+  and is the only framework case that now differs.
 - `Cost(u → v) = w[u][v] + 0.1 · degree(v)`.
 - `h(v) = hops(v) · w_min`: `hops(v)` is the BFS hop count from `v` to the goal along arc
   directions, `w_min` the smallest positive latency in the matrix. Admissible and consistent,
