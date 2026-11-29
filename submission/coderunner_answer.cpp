@@ -312,7 +312,7 @@ PathNode *findMeshPath(double weightMatrix[100][100], int startNode, int goalNod
     for (int u = 0; u < MAX_NODES; ++u) {
         for (int v = 0; v < MAX_NODES; ++v) {
             if (u == v) continue;
-            if (weightMatrix[u][v] > 0 || weightMatrix[v][u] > 0) ++degree[u];
+            if (weightMatrix[u][v] > 0) ++degree[u];
             if (weightMatrix[u][v] > 0) minLatency = min(minLatency, weightMatrix[u][v]);
         }
     }
