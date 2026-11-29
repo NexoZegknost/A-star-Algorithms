@@ -1,0 +1,27 @@
+{
+    "name": "CTRR-BTL",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "..",
+        "args": {}
+    },
+    "image": "ctrr-dev",
+    "settings": {
+        "terminal.integrated.shell.linux": "/bin/bash"
+    },
+    "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools-themes"
+    ],
+    "workspaceFolder": "/workspaces/template",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/template,type=bind",
+    "runArgs": [
+        "--name=CTRR-BTL",
+        "--cap-add=SYS_PTRACE",
+        "--security-opt",
+        "seccomp=unconfined"
+    ],
+    "postStartCommand": "bash .devcontainer/banner.sh",
+    "remoteUser": "root"
+}

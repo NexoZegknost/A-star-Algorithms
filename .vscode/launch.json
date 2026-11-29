@@ -1,0 +1,42 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug All Tests",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/main_debug",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "MIMode": "gdb",
+            "preLaunchTask": "SHIBA_TUTOR_CTRR"
+        },
+        {
+            "name": "Debug: 1 Task",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/main_debug",
+            "args": [
+                "--test-suite=TASK_1" // TODO
+            ],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "MIMode": "gdb",
+            "preLaunchTask": "SHIBA_TUTOR_CTRR"
+        },
+        {
+            "name": "Debug: 1 Cases",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/main_debug",
+            "args": [
+                "--test-case=task1_test_001" // TODO
+            ],
+            "cwd": "${workspaceFolder}",
+            "stopAtEntry": false,
+            "MIMode": "gdb",
+            "preLaunchTask": "SHIBA_TUTOR_CTRR"
+        }
+    ]
+}

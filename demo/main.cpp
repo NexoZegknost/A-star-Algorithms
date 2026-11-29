@@ -12,17 +12,6 @@ static int coords3D[100][3];
 static int coords2D[100][2];
 static int grid[100][100];
 
-void printPath(PathNode* head) {
-    cout << "Solution Path:\n";
-    while (head != nullptr) {
-        cout << "Node: " << head->name
-             << " | f: " << head->f
-             << " | g: " << head->g
-             << " | h: " << head->h << "\n";
-        head = head->next;
-    }
-}
-
 static void printSafety(const PathNode* head) {
     cout << "Safety:";
     for (; head != nullptr; head = head->next) cout << " " << head->name << "=" << head->pSafe;

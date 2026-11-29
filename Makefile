@@ -1,40 +1,38 @@
 CXX      ?= g++
-CXXFLAGS ?= -std=c++11 -O2 -Wall -Wextra -pedantic
+CXXFLAGS ?= -std=c++11 -Wall -Wextra
 
-SRC_DIR   := src
-TEST_DIR  := tests
 BUILD_DIR := build
+SRCS      := $(wildcard src/*.cpp)
+HDRS      := $(wildcard src/*.h)
+TESTS     := $(wildcard tests/*.cpp) $(wildcard tests/*.h)
 
-LIB_SRCS := $(SRC_DIR)/PathNode.cpp $(SRC_DIR)/Algo.cpp
-LIB_HDRS := $(SRC_DIR)/PathNode.h $(SRC_DIR)/Algo.h
+.PHONY: all test demo report-data check-headers clean
 
-.PHONY: all run test check-headers report-data clean
-
-all: $(BUILD_DIR)/main
+all: $(BUILD_DIR)/main_debug $(BUILD_DIR)/demo
 
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(BUILD_DIR)/main: $(LIB_SRCS) $(LIB_HDRS) $(SRC_DIR)/main.cpp | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -I$(SRC_DIR) $(LIB_SRCS) $(SRC_DIR)/main.cpp -o $@
+$(BUILD_DIR)/main_debug: $(SRCS) $(HDRS) $(TESTS) | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ src/*.cpp tests/*.cpp -I .
 
-$(BUILD_DIR)/tests: $(LIB_SRCS) $(LIB_HDRS) $(wildcard $(TEST_DIR)/*.cpp $(TEST_DIR)/*.h) | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -I$(SRC_DIR) -I$(TEST_DIR) $(LIB_SRCS) $(wildcard $(TEST_DIR)/*.cpp) -o $@
+$(BUILD_DIR)/demo: $(SRCS) $(HDRS) demo/main.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ src/*.cpp demo/main.cpp
 
-$(BUILD_DIR)/report_data: $(LIB_SRCS) $(LIB_HDRS) tools/report_data.cpp | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -I$(SRC_DIR) $(LIB_SRCS) tools/report_data.cpp -o $@
+$(BUILD_DIR)/report_data: $(SRCS) $(HDRS) tools/report_data.cpp | $(BUILD_DIR)
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ src/*.cpp tools/report_data.cpp
+
+test: check-headers $(BUILD_DIR)/main_debug
+	./$(BUILD_DIR)/main_debug
+
+demo: $(BUILD_DIR)/demo
+	./$(BUILD_DIR)/demo
 
 report-data: $(BUILD_DIR)/report_data
 	./$(BUILD_DIR)/report_data > docs/report_data.txt
 
-run: $(BUILD_DIR)/main
-	./$(BUILD_DIR)/main
-
-test: check-headers $(BUILD_DIR)/tests
-	./$(BUILD_DIR)/tests
-
 check-headers:
-	@./scripts/check_headers.sh $(SRC_DIR)
+	@./scripts/check_headers.sh src
 
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) main_debug

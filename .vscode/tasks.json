@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "SHIBA_TUTOR_CTRR",
+            "type": "shell",
+            "command": "g++",
+            "args": [
+                "-o",
+                "main_debug",
+                "src/*.cpp",
+                "tests/*.cpp",
+                "-g",
+                "-I",
+                ".",
+                "-std=c++11"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}

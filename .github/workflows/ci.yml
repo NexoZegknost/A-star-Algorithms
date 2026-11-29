@@ -13,7 +13,9 @@ jobs:
         std: [c++11, c++17]
     steps:
       - uses: actions/checkout@v4
-      - name: Test
-        run: make test CXXFLAGS="-std=${{ matrix.std }} -O2 -Wall -Wextra -pedantic -Werror"
+      - name: Strict compile of submission sources
+        run: g++ -std=${{ matrix.std }} -Wall -Wextra -pedantic -Werror -fsyntax-only src/*.cpp
+      - name: Framework tests
+        run: make test CXXFLAGS="-std=${{ matrix.std }}"
       - name: Demo
-        run: make run CXXFLAGS="-std=${{ matrix.std }} -O2 -Wall -Wextra -pedantic -Werror"
+        run: make demo CXXFLAGS="-std=${{ matrix.std }}"

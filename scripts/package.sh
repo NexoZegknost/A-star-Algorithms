@@ -25,7 +25,8 @@ make -C "$root" test >/dev/null
 
 rm -rf "$target" "$dist/$id.rar"
 mkdir -p "$target"
-cp "$root"/src/{PathNode.h,PathNode.cpp,Algo.h,Algo.cpp,main.cpp} "$target/"
+cp "$root"/src/{PathNode.h,PathNode.cpp,Algo.h,Algo.cpp} "$target/"
+cp "$root/demo/main.cpp" "$target/main.cpp"
 cp "$report" "$target/$id.pdf"
 
 (cd "$dist" && rar a -idq "$id.rar" "$id")

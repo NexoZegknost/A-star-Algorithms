@@ -14,6 +14,17 @@ extern std::vector<std::vector<double> >* eventLog;
 
 namespace {
 
+int pathLength(const PathNode* p) {
+    int length = 0;
+    for (; p; p = p->next) ++length;
+    return length;
+}
+
+const PathNode* pathTail(const PathNode* p) {
+    while (p && p->next) p = p->next;
+    return p;
+}
+
 double W[100][100];
 double R[100][100];
 int C3[100][3];
@@ -58,9 +69,9 @@ std::string indexLabel(int v) { return std::to_string(v); }
 int gridCols = 0;
 std::string cellLabel(int v) { return "(" + std::to_string(v / gridCols) + "," + std::to_string(v % gridCols) + ")"; }
 std::string pcbLabel(int v) {
-    static const char* dirs[5] = {"U", "D", "L", "R", "-"};
-    int cell = v / 5;
-    return "(" + std::to_string(cell / gridCols) + "," + std::to_string(cell % gridCols) + ")" + dirs[v % 5];
+    static const char* dirs[9] = {"U", "D", "L", "R", "UL", "UR", "DL", "DR", "-"};
+    int cell = v / 9;
+    return "(" + std::to_string(cell / gridCols) + "," + std::to_string(cell % gridCols) + ")" + dirs[v % 9];
 }
 
 double dijkstraCost(int n, double cost[100][100], int s, int t) {
@@ -198,7 +209,9 @@ void task3() {
         double dist = 0, risk = 0;
         int prev = -1;
         for (const PathNode* q = p; q; q = q->next) {
-            int v = std::stoi(q->name);
+            int cx = 0, cy = 0;
+            std::sscanf(q->name.c_str(), "(%d,%d)", &cx, &cy);
+            int v = (cx / 10) * side + cy / 10;
             if (prev >= 0) dist += W[prev][v], risk += R[prev][v];
             prev = v;
         }
