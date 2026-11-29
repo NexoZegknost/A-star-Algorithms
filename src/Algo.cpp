@@ -350,7 +350,7 @@ PathNode *findProbabilisticPath(double distMatrix[100][100], double riskMatrix[1
                                 int coords[100][2], int startPoint, int goalPoint,
                                 double lambda, int mode) {
     using namespace astar;
-    Metric metric = metricFromMode(mode, MANHATTAN, EUCLIDEAN);
+    Metric metric = metricFromMode(mode, MANHATTAN, EUCLIDEAN, CHEBYSHEV);
     if (metric == INVALID_METRIC) return nullptr;
     if (!inRange(startPoint, 0, MAX_NODES) || !inRange(goalPoint, 0, MAX_NODES)) return nullptr;
 
