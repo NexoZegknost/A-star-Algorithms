@@ -17,5 +17,7 @@ jobs:
         run: g++ -std=${{ matrix.std }} -Wall -Wextra -pedantic -Werror -fsyntax-only src/*.cpp
       - name: Framework tests
         run: make test CXXFLAGS="-std=${{ matrix.std }}"
+      - name: CodeRunner answers
+        run: make check-submission
       - name: Demo
         run: make demo CXXFLAGS="-std=${{ matrix.std }}"

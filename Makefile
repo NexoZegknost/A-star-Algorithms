@@ -6,7 +6,7 @@ SRCS      := $(wildcard src/*.cpp)
 HDRS      := $(wildcard src/*.h)
 TESTS     := $(wildcard tests/*.cpp) $(wildcard tests/*.h)
 
-.PHONY: all test demo report-data check-headers clean
+.PHONY: all test demo report-data check-headers check-submission clean
 
 all: $(BUILD_DIR)/main_debug $(BUILD_DIR)/demo
 
@@ -33,6 +33,9 @@ report-data: $(BUILD_DIR)/report_data
 
 check-headers:
 	@./scripts/check_headers.sh src
+
+check-submission:
+	@./scripts/check_submission.sh
 
 clean:
 	rm -rf $(BUILD_DIR) main_debug
