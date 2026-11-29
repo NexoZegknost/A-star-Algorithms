@@ -157,7 +157,7 @@ TEST_CASE("task1_test_005")
 
 TEST_CASE("task1_test_006")
 {
-    // Ma tran co huong (khong doi xung)
+    // Ma tran co huong (khong doi xung); degree = so canh di ra (theo LMS)
     double weightMatrix[100][100] = {
         {0, 1, 2, 0, 0}, // 0
         {0, 0, 0, 0, 4}, // 1
@@ -178,9 +178,9 @@ TEST_CASE("task1_test_006")
     CHECK(buffer.str() ==
           "Solution Path:\n"
           "Node: 0 | f: 2 | g: 0 | h: 2\n"
-          "Node: 2 | f: 4.2 | g: 2.2 | h: 2\n"
-          "Node: 3 | f: 4.4 | g: 3.4 | h: 1\n"
-          "Node: 4 | f: 4.7 | g: 4.7 | h: 0\n");
+          "Node: 2 | f: 4.1 | g: 2.1 | h: 2\n"
+          "Node: 3 | f: 4.2 | g: 3.2 | h: 1\n"
+          "Node: 4 | f: 4.3 | g: 4.3 | h: 0\n");
 
     freePath(path);
 }

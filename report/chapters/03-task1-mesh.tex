@@ -23,16 +23,17 @@ và $g(n)$ là tổng các $c(u, v)$ dọc đường đi từ nguồn tới $n$.
 \section{Tính bậc của đỉnh từ ma trận kề}
 \label{sec:t1-bac}
 
-Bậc của $v$ là số nút đang có kết nối với $v$ theo \emph{bất kỳ chiều nào}, tức số chỉ số $u$
-mà phần tử ở hàng $v$ hoặc cột $v$ của ma trận dương:
+Bậc của $v$ là số liên kết đang hoạt động xuất phát từ $v$, tức số phần tử dương trên hàng $v$
+của ma trận:
 \begin{equation}
-  \degr(v) = \big|\{\, u \in V : u \ne v,\ L(v, u) > 0 \ \text{hoặc}\ L(u, v) > 0 \,\}\big|.
+  \degr(v) = \big|\{\, u \in V : u \ne v,\ L(v, u) > 0 \,\}\big|.
   \label{eq:t1-deg}
 \end{equation}
 Với mạng vô hướng (ma trận đối xứng), đại lượng này trùng với bậc thông thường của đồ thị
-\cite{rosen2019}; với ma trận có hướng, mỗi nút láng giềng chỉ được đếm một lần dù liên kết hai
-chiều. Chẳng hạn ở \ma{task1_test_006}, nút 2 chỉ có cung ra $2 \to 3$ và cung vào $0 \to 2$ nên
-$\degr(2) = 2$ và $c(0, 2) = 2 + 0{,}2 = 2{,}2$, đúng với đầu ra mong đợi. Phần tử đường chéo bị
+\cite{rosen2019}; với ma trận có hướng, đó là bậc ra. Cách đếm này được xác nhận bởi testcase của
+hệ thống chấm CodeRunner: đếm cả cung đi vào cho giá trị $g$ lớn hơn đáp án. Chẳng hạn ở
+\ma{task1_test_006}, nút 2 chỉ có một cung ra $2 \to 3$ nên $\degr(2) = 1$ và
+$c(0, 2) = 2 + 0{,}1 = 2{,}1$. Phần tử đường chéo bị
 bỏ qua để một giá trị $L(v, v) \ne 0$ lỡ có trong dữ liệu không bị đếm như một kết nối.
 
 Thay vì đếm lại $\degr(v)$ mỗi khi nới lỏng một cung, chương trình duyệt ma trận \emph{một lần}
@@ -46,7 +47,7 @@ double minLatency = INF;
 for (int u = 0; u < MAX_NODES; ++u) {
     for (int v = 0; v < MAX_NODES; ++v) {
         if (u == v) continue;
-        if (weightMatrix[u][v] > 0 || weightMatrix[v][u] > 0) ++degree[u];
+        if (weightMatrix[u][v] > 0) ++degree[u];
         if (weightMatrix[u][v] > 0) minLatency = min(minLatency, weightMatrix[u][v]);
     }
 }

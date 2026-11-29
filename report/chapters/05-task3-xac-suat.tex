@@ -22,7 +22,8 @@ thiệt hại kỳ vọng. Giả sử các sự cố độc lập, xác suất �
   \NoiBat{P_{\text{safe}}(\text{path}) = \prod_{(u, v) \in \text{path}} \big(1 - P_{\text{risk}}(u, v)\big)}.
   \label{eq:t3-psafe}
 \end{equation}
-Heuristic là khoảng cách Manhattan (\ma{mode} $1$) hoặc Euclid (\ma{mode} $2$) trên tọa độ 2D.
+Heuristic là khoảng cách Manhattan (\ma{mode} $1$) hoặc Euclid (\ma{mode} $2$) trên tọa độ 2D;
+hệ thống chấm còn dùng \ma{mode} $3$ là khoảng cách Chebyshev, nên chương trình hỗ trợ cả ba.
 
 \section{Cài đặt}
 \label{sec:t3-cai-dat}

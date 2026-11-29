@@ -19,6 +19,7 @@ $ ./main_debug --test-case="task4_test_005"
 $ make test           # kiểm tra thư viện được phép + 83 ca của khung
 $ make demo           # biên dịch và chạy demo/main.cpp
 $ make report-data    # sinh lại docs/report_data.txt (vết và bảng số của báo cáo)
+$ make check-submission  # thử các tệp CodeRunner trong submission/coderunner
 $ scripts/package.sh <MSSV>   # tạo dist/<MSSV>.rar để nộp
 \end{khungbash}
 
@@ -30,6 +31,9 @@ $ scripts/package.sh <MSSV>   # tạo dist/<MSSV>.rar để nộp
         viện nào khác.
   \item \ma{PathNode.h} và \ma{PathNode.cpp} lấy nguyên từ khung, gồm \ma{printPath} và
         \ma{freePath}; \ma{demo/main.cpp} chỉ gọi lại hai hàm này.
+  \item Bài nộp CodeRunner nằm riêng trong \ma{submission/coderunner/}, mỗi task một tệp gồm
+        \ma{struct PathNode}, các hàm A* cần dùng và hàm của task; không có \texttt{\#include},
+        \ma{printPath} hay \ma{main} vì mẫu câu hỏi của LMS đã có sẵn.
   \item Các biến \ma{astar::expandedCount} và \ma{astar::eventLog} chỉ phục vụ đo đạc; khi
         \ma{eventLog} rỗng (mặc định), chi phí thêm là một phép so sánh con trỏ mỗi lần ghi.
 \end{itemize}

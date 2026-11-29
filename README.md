@@ -15,13 +15,14 @@ CodeRunner headers `<iostream> <fstream> <string> <cmath> <vector> <algorithm>`.
 ## Layout
 
 ```
-src/            PathNode.{h,cpp} (framework), Algo.{h,cpp} (implementation)
-tests/          Framework doctest suite (83 cases) and input data
-demo/main.cpp   Demo program submitted as main.cpp
-tools/          Trace and benchmark generator used by the report
-docs/           Milestones, design notes, sample output, report data
-report/         LaTeX report (NexoZegknost/LaTeX-Template, HCMUT_01_Report)
-scripts/        Header check and submission packaging
+src/                PathNode.{h,cpp} (framework), Algo.{h,cpp} (implementation)
+tests/              Framework doctest suite (83 cases) and input data
+demo/main.cpp       Demo program, submitted as main.cpp
+submission/         What gets submitted: CodeRunner answers per task + packaging notes
+report/             LaTeX report (NexoZegknost/LaTeX-Template, HCMUT_01_Report)
+tools/              Trace and benchmark generator used by the report
+docs/               Design notes, sample output, report data
+scripts/            Header check, CodeRunner check, submission packaging
 .devcontainer/  .vscode/   Framework development container and debug configs
 ```
 
@@ -42,6 +43,7 @@ Make shortcuts:
 make test          # header check + framework tests
 make demo          # build and run demo/main.cpp
 make report-data   # regenerate docs/report_data.txt
+make check-submission  # test the CodeRunner answers in submission/coderunner
 ```
 
 ## Report
@@ -54,11 +56,7 @@ cd report && make          # or compile.bat on Windows -> BaoCao.pdf
 
 ## Submission
 
-```bash
-scripts/package.sh <StudentID>   # needs report/BaoCao.pdf and the rar tool
-```
+See [submission/README.md](submission/README.md): CodeRunner answers per task, then the
+`<StudentID>.rar` package built by `scripts/package.sh <StudentID>`.
 
-Produces `dist/<StudentID>.rar` containing `<StudentID>/` with `PathNode.h`, `PathNode.cpp`,
-`Algo.h`, `Algo.cpp`, `main.cpp` and `<StudentID>.pdf`.
-
-See [docs/MILESTONES.md](docs/MILESTONES.md) and [docs/DESIGN.md](docs/DESIGN.md).
+Design decisions: [docs/DESIGN.md](docs/DESIGN.md).
