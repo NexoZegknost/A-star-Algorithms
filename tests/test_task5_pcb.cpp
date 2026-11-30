@@ -30,11 +30,12 @@ TEST_CASE("task5_test_001")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Right | f: 6 | g: 1 | h: 5\n"
-          "Node: Down-Right | f: 8 | g: 3 | h: 5\n"
-          "Node: Down-Left | f: 8 | g: 5 | h: 3\n"
-          "Node: Down-Left | f: 7.5 | g: 6.5 | h: 1\n"
-          "Node: Down | f: 8 | g: 8 | h: 0\n");
+          "Node: (0, 0) | f: 4 | g: 0 | h: 4\n"
+          "Node: (0, 1) | f: 6 | g: 1 | h: 5\n"
+          "Node: (1, 2) | f: 8 | g: 3 | h: 5\n"
+          "Node: (2, 1) | f: 8 | g: 5 | h: 3\n"
+          "Node: (3, 0) | f: 7.5 | g: 6.5 | h: 1\n"
+          "Node: (4, 0) | f: 8 | g: 8 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -81,11 +82,12 @@ TEST_CASE("task5_test_002")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Right | f: 5 | g: 1 | h: 4\n"
-          "Node: Down-Right | f: 6 | g: 3 | h: 3\n"
-          "Node: Down-Left | f: 7 | g: 5 | h: 2\n"
-          "Node: Down-Left | f: 7.5 | g: 6.5 | h: 1\n"
-          "Node: Down | f: 8 | g: 8 | h: 0\n");
+          "Node: (0, 0) | f: 4 | g: 0 | h: 4\n"
+          "Node: (0, 1) | f: 5 | g: 1 | h: 4\n"
+          "Node: (1, 2) | f: 6 | g: 3 | h: 3\n"
+          "Node: (2, 1) | f: 7 | g: 5 | h: 2\n"
+          "Node: (3, 0) | f: 7.5 | g: 6.5 | h: 1\n"
+          "Node: (4, 0) | f: 8 | g: 8 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -133,11 +135,12 @@ TEST_CASE("task5_test_003")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Down | f: 5 | g: 1 | h: 4\n"
-          "Node: Down | f: 5 | g: 2 | h: 3\n"
-          "Node: Down | f: 5 | g: 3 | h: 2\n"
-          "Node: Down | f: 5 | g: 4 | h: 1\n"
-          "Node: Down | f: 5 | g: 5 | h: 0\n");
+          "Node: (0, 0) | f: 5 | g: 0 | h: 5\n"
+          "Node: (1, 0) | f: 5 | g: 1 | h: 4\n"
+          "Node: (2, 0) | f: 5 | g: 2 | h: 3\n"
+          "Node: (3, 0) | f: 5 | g: 3 | h: 2\n"
+          "Node: (4, 0) | f: 5 | g: 4 | h: 1\n"
+          "Node: (5, 0) | f: 5 | g: 5 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -182,9 +185,10 @@ TEST_CASE("task5_test_004")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Up-Right | f: 3.5 | g: 1.5 | h: 2\n"
-          "Node: Up-Right | f: 4 | g: 3 | h: 1\n"
-          "Node: Up-Right | f: 4.5 | g: 4.5 | h: 0\n");
+          "Node: (3, 0) | f: 3 | g: 0 | h: 3\n"
+          "Node: (2, 1) | f: 3.5 | g: 1.5 | h: 2\n"
+          "Node: (1, 2) | f: 4 | g: 3 | h: 1\n"
+          "Node: (0, 3) | f: 4.5 | g: 4.5 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -230,12 +234,13 @@ TEST_CASE("task5_test_005")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Down | f: 5 | g: 1 | h: 4\n"
-          "Node: Down-Right | f: 7 | g: 3 | h: 4\n"
-          "Node: Down-Right | f: 8.5 | g: 4.5 | h: 4\n"
-          "Node: Up-Right | f: 8.5 | g: 6.5 | h: 2\n"
-          "Node: Up | f: 9 | g: 8 | h: 1\n"
-          "Node: Up | f: 9 | g: 9 | h: 0\n");
+          "Node: (0, 0) | f: 3 | g: 0 | h: 3\n"
+          "Node: (1, 0) | f: 5 | g: 1 | h: 4\n"
+          "Node: (2, 1) | f: 7 | g: 3 | h: 4\n"
+          "Node: (3, 2) | f: 8.5 | g: 4.5 | h: 4\n"
+          "Node: (2, 3) | f: 8.5 | g: 6.5 | h: 2\n"
+          "Node: (1, 3) | f: 9 | g: 8 | h: 1\n"
+          "Node: (0, 3) | f: 9 | g: 9 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -376,15 +381,16 @@ TEST_CASE("task5_test_008")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Down-Right | f: 10.5 | g: 1.5 | h: 9\n"
-          "Node: Down-Right | f: 10 | g: 3 | h: 7\n"
-          "Node: Down-Right | f: 11.5 | g: 4.5 | h: 7\n"
-          "Node: Down-Left | f: 11.5 | g: 6.5 | h: 5\n"
-          "Node: Down | f: 12 | g: 8 | h: 4\n"
-          "Node: Down | f: 12 | g: 9 | h: 3\n"
-          "Node: Down | f: 12 | g: 10 | h: 2\n"
-          "Node: Down | f: 12 | g: 11 | h: 1\n"
-          "Node: Down | f: 12 | g: 12 | h: 0\n");
+          "Node: (0, 5) | f: 11 | g: 0 | h: 11\n"
+          "Node: (1, 6) | f: 10.5 | g: 1.5 | h: 9\n"
+          "Node: (2, 7) | f: 10 | g: 3 | h: 7\n"
+          "Node: (3, 8) | f: 11.5 | g: 4.5 | h: 7\n"
+          "Node: (4, 7) | f: 11.5 | g: 6.5 | h: 5\n"
+          "Node: (5, 7) | f: 12 | g: 8 | h: 4\n"
+          "Node: (6, 7) | f: 12 | g: 9 | h: 3\n"
+          "Node: (7, 7) | f: 12 | g: 10 | h: 2\n"
+          "Node: (8, 7) | f: 12 | g: 11 | h: 1\n"
+          "Node: (9, 7) | f: 12 | g: 12 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -434,12 +440,13 @@ TEST_CASE("task5_test_009")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Up-Left | f: 6.5 | g: 1.5 | h: 5\n"
-          "Node: Left | f: 7 | g: 3 | h: 4\n"
-          "Node: Left | f: 7 | g: 4 | h: 3\n"
-          "Node: Left | f: 7 | g: 5 | h: 2\n"
-          "Node: Down-Left | f: 8 | g: 7 | h: 1\n"
-          "Node: Up-Left | f: 9 | g: 9 | h: 0\n");
+          "Node: (3, 6) | f: 6 | g: 0 | h: 6\n"
+          "Node: (2, 5) | f: 6.5 | g: 1.5 | h: 5\n"
+          "Node: (2, 4) | f: 7 | g: 3 | h: 4\n"
+          "Node: (2, 3) | f: 7 | g: 4 | h: 3\n"
+          "Node: (2, 2) | f: 7 | g: 5 | h: 2\n"
+          "Node: (3, 1) | f: 8 | g: 7 | h: 1\n"
+          "Node: (2, 0) | f: 9 | g: 9 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -486,19 +493,20 @@ TEST_CASE("task5_test_010")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Up-Left | f: 16.5 | g: 1.5 | h: 15\n"
-          "Node: Left | f: 17 | g: 3 | h: 14\n"
-          "Node: Left | f: 17 | g: 4 | h: 13\n"
-          "Node: Left | f: 17 | g: 5 | h: 12\n"
-          "Node: Left | f: 17 | g: 6 | h: 11\n"
-          "Node: Down-Left | f: 17 | g: 8 | h: 9\n"
-          "Node: Left | f: 17.5 | g: 9.5 | h: 8\n"
-          "Node: Left | f: 17.5 | g: 10.5 | h: 7\n"
-          "Node: Left | f: 17.5 | g: 11.5 | h: 6\n"
-          "Node: Left | f: 17.5 | g: 12.5 | h: 5\n"
-          "Node: Left | f: 17.5 | g: 13.5 | h: 4\n"
-          "Node: Down-Left | f: 17.5 | g: 15.5 | h: 2\n"
-          "Node: Down-Left | f: 17 | g: 17 | h: 0\n");
+          "Node: (2, 13) | f: 15 | g: 0 | h: 15\n"
+          "Node: (1, 12) | f: 16.5 | g: 1.5 | h: 15\n"
+          "Node: (1, 11) | f: 17 | g: 3 | h: 14\n"
+          "Node: (1, 10) | f: 17 | g: 4 | h: 13\n"
+          "Node: (1, 9) | f: 17 | g: 5 | h: 12\n"
+          "Node: (1, 8) | f: 17 | g: 6 | h: 11\n"
+          "Node: (2, 7) | f: 17 | g: 8 | h: 9\n"
+          "Node: (2, 6) | f: 17.5 | g: 9.5 | h: 8\n"
+          "Node: (2, 5) | f: 17.5 | g: 10.5 | h: 7\n"
+          "Node: (2, 4) | f: 17.5 | g: 11.5 | h: 6\n"
+          "Node: (2, 3) | f: 17.5 | g: 12.5 | h: 5\n"
+          "Node: (2, 2) | f: 17.5 | g: 13.5 | h: 4\n"
+          "Node: (3, 1) | f: 17.5 | g: 15.5 | h: 2\n"
+          "Node: (4, 0) | f: 17 | g: 17 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -550,14 +558,15 @@ TEST_CASE("task5_test_011")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Left | f: 8 | g: 1 | h: 7\n"
-          "Node: Left | f: 8 | g: 2 | h: 6\n"
-          "Node: Left | f: 8 | g: 3 | h: 5\n"
-          "Node: Left | f: 8 | g: 4 | h: 4\n"
-          "Node: Up-Left | f: 9 | g: 6 | h: 3\n"
-          "Node: Down-Left | f: 10 | g: 8 | h: 2\n"
-          "Node: Left | f: 10.5 | g: 9.5 | h: 1\n"
-          "Node: Left | f: 10.5 | g: 10.5 | h: 0\n");
+          "Node: (9, 9) | f: 8 | g: 0 | h: 8\n"
+          "Node: (9, 8) | f: 8 | g: 1 | h: 7\n"
+          "Node: (9, 7) | f: 8 | g: 2 | h: 6\n"
+          "Node: (9, 6) | f: 8 | g: 3 | h: 5\n"
+          "Node: (9, 5) | f: 8 | g: 4 | h: 4\n"
+          "Node: (8, 4) | f: 9 | g: 6 | h: 3\n"
+          "Node: (9, 3) | f: 10 | g: 8 | h: 2\n"
+          "Node: (9, 2) | f: 10.5 | g: 9.5 | h: 1\n"
+          "Node: (9, 1) | f: 10.5 | g: 10.5 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -609,11 +618,12 @@ TEST_CASE("task5_test_012")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Up-Left | f: 7.5 | g: 1.5 | h: 6\n"
-          "Node: Up-Left | f: 7 | g: 3 | h: 4\n"
-          "Node: Up-Left | f: 6.5 | g: 4.5 | h: 2\n"
-          "Node: Up | f: 7 | g: 6 | h: 1\n"
-          "Node: Up | f: 7 | g: 7 | h: 0\n");
+          "Node: (9, 8) | f: 8 | g: 0 | h: 8\n"
+          "Node: (8, 7) | f: 7.5 | g: 1.5 | h: 6\n"
+          "Node: (7, 6) | f: 7 | g: 3 | h: 4\n"
+          "Node: (6, 5) | f: 6.5 | g: 4.5 | h: 2\n"
+          "Node: (5, 5) | f: 7 | g: 6 | h: 1\n"
+          "Node: (4, 5) | f: 7 | g: 7 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -665,13 +675,14 @@ TEST_CASE("task5_test_013")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Left | f: 7 | g: 1 | h: 6\n"
-          "Node: Down-Left | f: 8 | g: 3 | h: 5\n"
-          "Node: Down-Left | f: 8.5 | g: 4.5 | h: 4\n"
-          "Node: Down-Left | f: 9 | g: 6 | h: 3\n"
-          "Node: Down-Left | f: 9.5 | g: 7.5 | h: 2\n"
-          "Node: Down-Left | f: 10 | g: 9 | h: 1\n"
-          "Node: Left | f: 10.5 | g: 10.5 | h: 0\n");
+          "Node: (4, 8) | f: 7 | g: 0 | h: 7\n"
+          "Node: (4, 7) | f: 7 | g: 1 | h: 6\n"
+          "Node: (5, 6) | f: 8 | g: 3 | h: 5\n"
+          "Node: (6, 5) | f: 8.5 | g: 4.5 | h: 4\n"
+          "Node: (7, 4) | f: 9 | g: 6 | h: 3\n"
+          "Node: (8, 3) | f: 9.5 | g: 7.5 | h: 2\n"
+          "Node: (9, 2) | f: 10 | g: 9 | h: 1\n"
+          "Node: (9, 1) | f: 10.5 | g: 10.5 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -721,13 +732,14 @@ TEST_CASE("task5_test_014")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Up | f: 10 | g: 1 | h: 9\n"
-          "Node: Up | f: 10 | g: 2 | h: 8\n"
-          "Node: Up-Right | f: 10 | g: 4 | h: 6\n"
-          "Node: Up-Right | f: 9.5 | g: 5.5 | h: 4\n"
-          "Node: Right | f: 10 | g: 7 | h: 3\n"
-          "Node: Up-Right | f: 10 | g: 9 | h: 1\n"
-          "Node: Up | f: 10.5 | g: 10.5 | h: 0\n");
+          "Node: (6, 3) | f: 10 | g: 0 | h: 10\n"
+          "Node: (5, 3) | f: 10 | g: 1 | h: 9\n"
+          "Node: (4, 3) | f: 10 | g: 2 | h: 8\n"
+          "Node: (3, 4) | f: 10 | g: 4 | h: 6\n"
+          "Node: (2, 5) | f: 9.5 | g: 5.5 | h: 4\n"
+          "Node: (2, 6) | f: 10 | g: 7 | h: 3\n"
+          "Node: (1, 7) | f: 10 | g: 9 | h: 1\n"
+          "Node: (0, 7) | f: 10.5 | g: 10.5 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;
@@ -779,14 +791,15 @@ TEST_CASE("task5_test_015")
 
     CHECK(buffer.str() ==
           "Solution Path:\n"
-          "Node: Down-Right | f: 8.5 | g: 1.5 | h: 7\n"
-          "Node: Right | f: 9 | g: 3 | h: 6\n"
-          "Node: Up-Right | f: 10 | g: 5 | h: 5\n"
-          "Node: Up-Right | f: 10.5 | g: 6.5 | h: 4\n"
-          "Node: Right | f: 11 | g: 8 | h: 3\n"
-          "Node: Right | f: 11 | g: 9 | h: 2\n"
-          "Node: Right | f: 11 | g: 10 | h: 1\n"
-          "Node: Right | f: 11 | g: 11 | h: 0\n");
+          "Node: (5, 1) | f: 8 | g: 0 | h: 8\n"
+          "Node: (6, 2) | f: 8.5 | g: 1.5 | h: 7\n"
+          "Node: (6, 3) | f: 9 | g: 3 | h: 6\n"
+          "Node: (5, 4) | f: 10 | g: 5 | h: 5\n"
+          "Node: (4, 5) | f: 10.5 | g: 6.5 | h: 4\n"
+          "Node: (4, 6) | f: 11 | g: 8 | h: 3\n"
+          "Node: (4, 7) | f: 11 | g: 9 | h: 2\n"
+          "Node: (4, 8) | f: 11 | g: 10 | h: 1\n"
+          "Node: (4, 9) | f: 11 | g: 11 | h: 0\n");
 
     // Kiem tra ma tran trong so da duoc xay dung (node = x * n + y)
     int edges = 0;

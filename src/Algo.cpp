@@ -472,7 +472,10 @@ PathNode *findPCBPath(int pcbGrid[100][100], int m, int n, int startX, int start
     SearchResult result = search(graph, startState, isGoal);
     if (!result.found) return nullptr;
 
-    vector<int> cells;
-    for (size_t i = 0; i < result.nodes.size(); ++i) cells.push_back(result.nodes[i] / STATES_PER_CELL);
-    return toLinkedList(result, graph, moveLabels(grid, cells), 1);
+    vector<string> labels;
+    for (size_t i = 0; i < result.nodes.size(); ++i) {
+        int cell = result.nodes[i] / STATES_PER_CELL;
+        labels.push_back("(" + to_string(grid.row(cell)) + ", " + to_string(grid.col(cell)) + ")");
+    }
+    return toLinkedList(result, graph, labels);
 }

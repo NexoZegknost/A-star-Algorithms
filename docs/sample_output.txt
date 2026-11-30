@@ -65,10 +65,11 @@ Node: Down | f: 7.5 | g: 7.5 | h: 0
 
 === Task 5: PCB trace (0,0) -> (3,3) (Manhattan) ===
 Solution Path:
-Node: Down | f: 6 | g: 1 | h: 5
-Node: Down-Right | f: 6 | g: 3 | h: 3
-Node: Down-Right | f: 5.5 | g: 4.5 | h: 1
-Node: Right | f: 6 | g: 6 | h: 0
+Node: (0, 0) | f: 6 | g: 0 | h: 6
+Node: (1, 0) | f: 6 | g: 1 | h: 5
+Node: (2, 1) | f: 6 | g: 3 | h: 3
+Node: (3, 2) | f: 5.5 | g: 4.5 | h: 1
+Node: (3, 3) | f: 6 | g: 6 | h: 0
 Weight matrix (cells 0..15):
 0 1 0 0 1 0 0 0 0 0 0 0 0 0 0 0
 1 0 1 0 1.5 0 0 0 0 0 0 0 0 0 0 0

@@ -64,7 +64,8 @@ value per vertex) and calls `astar::search`.
   The search runs on states `(cell, incoming direction)` (9 per cell: 8 directions plus
   "none" at the start), so the penalty is an ordinary arc weight. Any state on the exit cell is
   a goal.
-- Modes: `1` Manhattan, `2` Chebyshev. Output: move labels, as in Task 4.
+- Modes: `1` Manhattan, `2` Chebyshev. Output (confirmed by the LMS): every cell of the route
+  from the start, named `"(x, y)"` with a space after the comma.
 
 ## Instrumentation
 

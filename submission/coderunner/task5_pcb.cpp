@@ -110,12 +110,10 @@ SearchResult search(const Graph &graph, int start, const std::vector<bool> &isGo
 struct Direction {
     int dx;
     int dy;
-    const char *label;
 };
 
 const Direction DIRECTIONS[8] = {
-    {-1, 0, "Up"},       {1, 0, "Down"},      {0, -1, "Left"},      {0, 1, "Right"},
-    {-1, -1, "Up-Left"}, {-1, 1, "Up-Right"}, {1, -1, "Down-Left"}, {1, 1, "Down-Right"}};
+    {-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {-1, 1}, {1, -1}, {1, 1}};
 
 bool isDiagonal(int d) {
     return DIRECTIONS[d].dx != 0 && DIRECTIONS[d].dy != 0;
@@ -127,12 +125,13 @@ double gridHeuristic(int mode, int dx, int dy) {
     return mode == 1 ? dx + dy : std::max(dx, dy);
 }
 
-PathNode *movesToList(const SearchResult &result, const Graph &graph, const std::vector<int> &moves) {
+PathNode *cellsToList(const SearchResult &result, const Graph &graph, int n) {
     PathNode *head = nullptr;
     PathNode *tail = nullptr;
-    for (size_t i = 1; i < result.nodes.size(); ++i) {
+    for (size_t i = 0; i < result.nodes.size(); ++i) {
+        int cell = graph.cellOf(result.nodes[i]);
         PathNode *node = new PathNode;
-        node->name = DIRECTIONS[moves[i]].label;
+        node->name = "(" + std::to_string(cell / n) + ", " + std::to_string(cell % n) + ")";
         node->g = result.g[i];
         node->h = graph.h[result.nodes[i]];
         node->f = node->g + node->h;
@@ -201,7 +200,5 @@ PathNode *findPCBPath(int pcbGrid[100][100], int m, int n, int startX, int start
     SearchResult result = astar::search(graph, (startX * n + startY) * STATES + NO_DIRECTION, isGoal);
     if (!result.found) return nullptr;
 
-    std::vector<int> moves(result.nodes.size(), -1);
-    for (size_t i = 1; i < result.nodes.size(); ++i) moves[i] = result.nodes[i] % STATES;
-    return movesToList(result, graph, moves);
+    return cellsToList(result, graph, n);
 }
