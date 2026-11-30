@@ -27,24 +27,21 @@ Node: (12,0,0) | f: 16.5 | g: 16.5 | h: 0
 
 === Task 3: Hazard routing 0 -> 3 (lambda = 0) ===
 Solution Path:
-Node: (0,0) | f: 10 | g: 0 | h: 10
-Node: (5,0) | f: 10 | g: 5 | h: 5
-Node: (10,0) | f: 10 | g: 10 | h: 0
-Safety: (0,0)=1 (5,0)=0.5 (10,0)=0.25
+Node: (0,0) | f: 10 | g: 0 | h: 10 | pSafe: 1
+Node: (5,0) | f: 10 | g: 5 | h: 5 | pSafe: 0.5
+Node: (10,0) | f: 10 | g: 10 | h: 0 | pSafe: 0.25
 
 === Task 3: Hazard routing 0 -> 3 (lambda = 3) ===
 Solution Path:
-Node: (0,0) | f: 10 | g: 0 | h: 10
-Node: (5,0) | f: 11.5 | g: 6.5 | h: 5
-Node: (10,0) | f: 13 | g: 13 | h: 0
-Safety: (0,0)=1 (5,0)=0.5 (10,0)=0.25
+Node: (0,0) | f: 10 | g: 0 | h: 10 | pSafe: 1
+Node: (5,0) | f: 11.5 | g: 6.5 | h: 5 | pSafe: 0.5
+Node: (10,0) | f: 13 | g: 13 | h: 0 | pSafe: 0.25
 
 === Task 3: Hazard routing 0 -> 3 (lambda = 10) ===
 Solution Path:
-Node: (0,0) | f: 10 | g: 0 | h: 10
-Node: (5,4) | f: 13.4031 | g: 7 | h: 6.40312
-Node: (10,0) | f: 14 | g: 14 | h: 0
-Safety: (0,0)=1 (5,4)=1 (10,0)=1
+Node: (0,0) | f: 10 | g: 0 | h: 10 | pSafe: 1
+Node: (5,4) | f: 13.4031 | g: 7 | h: 6.40312 | pSafe: 1
+Node: (10,0) | f: 14 | g: 14 | h: 0 | pSafe: 1
 
 === Task 4: Game grid (0,0) -> (4,4) (Manhattan) ===
 Solution Path:

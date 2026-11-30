@@ -3,7 +3,7 @@
 
 using namespace std;
 
-void printPath(PathNode *head)
+void printPath(PathNode *head, bool showProb)
 {
     cout << "Solution Path:\n";
     while (head != nullptr)
@@ -11,7 +11,12 @@ void printPath(PathNode *head)
         cout << "Node: " << head->name
              << " | f: " << head->f
              << " | g: " << head->g
-             << " | h: " << head->h << "\n";
+             << " | h: " << head->h;
+        if (showProb)
+        {
+            cout << " | pSafe: " << head->pSafe;
+        }
+        cout << "\n";
         head = head->next;
     }
 }

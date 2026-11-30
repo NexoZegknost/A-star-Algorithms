@@ -13,7 +13,7 @@ struct PathNode
     double pSafe = 1.0;
 };
 
-void printPath(PathNode *head);
+void printPath(PathNode *head, bool showProb = false);
 void freePath(PathNode *head);
 
 #endif

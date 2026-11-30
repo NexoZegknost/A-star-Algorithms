@@ -12,12 +12,6 @@ static int coords3D[100][3];
 static int coords2D[100][2];
 static int grid[100][100];
 
-static void printSafety(const PathNode* head) {
-    cout << "Safety:";
-    for (; head != nullptr; head = head->next) cout << " " << head->name << "=" << head->pSafe;
-    cout << "\n";
-}
-
 static void reset() {
     for (int i = 0; i < 100; ++i) {
         for (int j = 0; j < 100; ++j) {
@@ -38,13 +32,13 @@ static void loadGrid(const string rows[], int m) {
         for (size_t y = 0; y < rows[x].size(); ++y) grid[x][y] = rows[x][y] - '0';
 }
 
-static void show(const string& title, PathNode* path) {
+static void show(const string& title, PathNode* path, bool showProb = false) {
     cout << "\n=== " << title << " ===\n";
     if (path == nullptr) {
         cout << "No path found\n";
         return;
     }
-    printPath(path);
+    printPath(path, showProb);
 }
 
 static void demoMesh() {
@@ -96,8 +90,7 @@ static void demoProbabilistic() {
     const int lambdas[3] = {0, 3, 10};
     for (int i = 0; i < 3; ++i) {
         PathNode* path = findProbabilisticPath(weightMatrix, riskMatrix, coords2D, 0, 3, lambdas[i], 2);
-        show("Task 3: Hazard routing 0 -> 3 (lambda = " + to_string(lambdas[i]) + ")", path);
-        if (path != nullptr) printSafety(path);
+        show("Task 3: Hazard routing 0 -> 3 (lambda = " + to_string(lambdas[i]) + ")", path, true);
         freePath(path);
     }
 }
