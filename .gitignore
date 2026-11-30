@@ -10,3 +10,6 @@ main_debug
 .vs/
 .idea/
 .DS_Store
+
+# TeXstudio session
+*.txss2
