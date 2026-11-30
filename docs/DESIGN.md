@@ -1,6 +1,7 @@
 # Design Notes
 
-The conventions below are those fixed by the course framework test suite (`tests/`).
+The conventions below follow the brief (updated version of 25/11/2026), the LMS CodeRunner
+results and the course framework test suite (`tests/`).
 
 ## Shared engine
 
@@ -18,7 +19,8 @@ value per vertex) and calls `astar::search`.
 
 ## Task 1 — Mesh network routing
 
-- Arc `u → v` exists when `weightMatrix[u][v] > 0`, `u ≠ v` (matrix may be directed).
+- Arc `u → v` exists when `weightMatrix[u][v] > 0`, `u ≠ v`; `0` means not connected (matrix may
+  be directed).
 - `degree(v)` = number of positive entries in row `v` (outgoing links), as confirmed by the LMS
   CodeRunner; the expectation of framework case `task1_test_006` (directed matrix) was updated
   accordingly.
@@ -38,7 +40,8 @@ value per vertex) and calls `astar::search`.
 
 - Step cost `d(u, v) + λ · P_risk(u, v)`; modes `1` Manhattan, `2` Euclidean, `3` Chebyshev on
   `(x, y)` (mode 3 is used by the LMS although the brief only names the first two).
-- `PathNode::pSafe` (framework field, default `1.0`) holds `∏ (1 − P_risk)` from the start.
+- `PathNode::pSafe` (default `1.0`, part of the official struct since 25/11/2026) holds
+  `∏ (1 − P_risk)` from the start; `printPath(head, true)` prints it.
 - Labels: point coordinates `"(x,y)"`.
 
 ## Task 4 — Game navigation on multi-terrain grid

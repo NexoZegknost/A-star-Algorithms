@@ -92,7 +92,10 @@ metric:
 
 Lời giải của mọi task được biểu diễn bằng danh sách liên kết đơn do bộ khung cung cấp. Ngoài năm
 trường bắt buộc, struct có trường \ma{pSafe} (mặc định $1{,}0$) để lưu xác suất an toàn tích lũy
-của Task~3; hai hàm \ma{printPath} và \ma{freePath} cũng nằm sẵn trong \ma{PathNode.cpp}.
+của Task~3, đúng như bản cập nhật đề ngày 25/11/2026. Hàm \ma{printPath} theo đề mới có thêm tham số
+\ma{showProb}: khi bằng \ma{true}, mỗi dòng in thêm \ma{pSafe}. Hai hàm \ma{printPath} và
+\ma{freePath} nằm trong \ma{PathNode.cpp} để biên dịch và chạy thử; mã dán vào CodeRunner không
+chứa \ma{printPath} vì hệ thống chấm đã có sẵn.
 
 \begin{khungma}{PathNode.h (bộ khung)}{C++}
 struct PathNode
@@ -105,7 +108,7 @@ struct PathNode
     double pSafe = 1.0; // Task 3
 };
 
-void printPath(PathNode *head);
+void printPath(PathNode *head, bool showProb = false);
 void freePath(PathNode *head);
 \end{khungma}
 

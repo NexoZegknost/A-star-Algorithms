@@ -29,7 +29,7 @@ $ scripts/package.sh <MSSV>   # tạo dist/<MSSV>.rar để nộp
   \item \ma{Algo.h} giữ nguyên phần khai báo thư viện của khung (\ma{<iostream>}, \ma{<fstream>},
         \ma{<string>}, \ma{<cmath>}, \ma{<vector>}, \ma{<algorithm>}); \ma{Algo.cpp} không thêm thư
         viện nào khác.
-  \item \ma{PathNode.h} và \ma{PathNode.cpp} lấy nguyên từ khung, gồm \ma{printPath} và
+  \item \ma{PathNode.h} và \ma{PathNode.cpp} theo khung và bản đề ngày 25/11/2026, gồm \ma{printPath} (có tham số \ma{showProb}) và
         \ma{freePath}; \ma{demo/main.cpp} chỉ gọi lại hai hàm này.
   \item Bài nộp CodeRunner nằm riêng trong \ma{submission/coderunner/}, mỗi task một tệp gồm
         \ma{struct PathNode}, các hàm A* cần dùng và hàm của task; không có \texttt{\#include},

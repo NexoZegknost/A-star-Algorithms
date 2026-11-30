@@ -7,8 +7,9 @@
 \section{Mô hình hóa}
 \label{sec:t1-mo-hinh}
 
-Mạng được cho bởi ma trận \ma{weightMatrix[100][100]}; mỗi phần tử $L(u, v) > 0$ là độ trễ cơ
-sở của liên kết $u \to v$, phần tử bằng $0$ nghĩa là không có liên kết. Ta dựng đồ thị có hướng
+Mạng được cho bởi ma trận \ma{weightMatrix[100][100]}; mỗi phần tử $L(u, v) \ge 0$ là độ trễ cơ
+sở của liên kết $u \to v$, phần tử bằng $0$ nghĩa là không có liên kết (theo bản đề cập nhật
+ngày 25/11/2026). Ta dựng đồ thị có hướng
 $G = (V, E)$ với $V = \{0, \dots, 99\}$ và
 \[
   E = \{(u, v) : u \ne v,\ L(u, v) > 0\}.
