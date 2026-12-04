@@ -1,46 +1,26 @@
 % ==============================================================================
-% CHƯƠNG 8: KẾT LUẬN
+% CHƯƠNG 7: KẾT LUẬN
 % ==============================================================================
 \chapter{Kết luận}
 \label{chap:ket-luan}
 
-\section{Kết quả đạt được}
-\label{sec:kl-ket-qua}
+Bài tập lớn đã cài đặt đủ năm hàm \ma{findMeshPath}, \ma{findAUVPath}, \ma{findProbabilisticPath},
+\ma{findGamePath} và \ma{findPCBPath} trên bộ khung của môn học, chỉ dùng sáu thư viện được phép.
+Chương trình qua toàn bộ 83 ca kiểm thử (330 phép kiểm tra) của khung.
 
-\begin{dsdung}
-  \item Cài đặt đủ năm hàm \ma{findMeshPath}, \ma{findAUVPath}, \ma{findProbabilisticPath},
-        \ma{findGamePath}, \ma{findPCBPath} trên bộ khung của môn học, chỉ dùng sáu thư viện được
-        phép, qua toàn bộ 83 ca kiểm thử (330 phép kiểm tra) của khung.
-  \item Quy cả năm bài toán về một đồ thị có hướng có trọng số không âm và một lõi A* dùng chung;
-        phí bẻ góc của Task~5 được xử lý bằng đồ thị trạng thái $(\text{ô}, \text{hướng})$.
-  \item Chứng minh tính nhất quán của heuristic số bước $\times L_{\min}$ (Task~1), Chebyshev
-        (Task~4, 5) và điều kiện $\alpha \ge 1$ cho Euclid/Chebyshev (Task~2); chỉ ra các ca kiểm thử
-        mà Manhattan đánh giá quá làm A* trả đường không tối ưu.
-  \item Trả lời các yêu cầu báo cáo bằng vết thực thi và số liệu sinh tự động, có thể tái lập.
-\end{dsdung}
+Cả năm bài toán được đưa về đồ thị có hướng với trọng số không âm và giải bằng một lõi A* chung.
+Riêng Task~5, phí bẻ góc được xử lý bằng đồ thị trạng thái $(\text{ô}, \text{hướng})$. Báo cáo chứng
+minh tính nhất quán của heuristic số cung $\times L_{\min}$ ở Task~1, của Chebyshev ở Task~4 và
+Task~5, và điều kiện $\alpha \ge 1$ để Euclid, Chebyshev nhất quán ở Task~2. Báo cáo cũng chỉ ra
+các ca kiểm thử mà Manhattan vượt chi phí thật khiến A* trả về đường không tối ưu. Các vết chạy và
+bảng số liệu đều do chương trình sinh ra nên có thể chạy lại để kiểm tra.
 
-\begin{bangbieu}{Tổng hợp heuristic theo từng task}{tab:kl-tong-hop}{C{1cm} L{3.4cm} Y}
+\begin{bangbieu}{Heuristic của từng task và điều kiện để A* cho đường tối ưu}{tab:kl-tong-hop}{C{1.2cm} L{4.2cm} Y}
   \hangtieude \thead{Task} & \thead{Heuristic} & \thead{Tính chất} \\
   \midrule
   1 & $\hops(v) \cdot L_{\min}$ & \otot Nhất quán, luôn tối ưu \\
   2 & Manhattan / Euclid / Chebyshev 3D & Euclid, Chebyshev nhất quán khi $\alpha \ge 1$; Manhattan có thể lệch \\
-  3 & Manhattan / Euclid / Chebyshev 2D & Euclid nhất quán khi $d(u, v) \ge$ khoảng cách thẳng, với mọi $\lambda$ \\
-  4 & Manhattan / Chebyshev & \otot Chebyshev nhất quán; \oxau Manhattan đánh giá quá do bước chéo \\
-  5 & Manhattan / Chebyshev & \otot Chebyshev nhất quán; \oxau Manhattan đánh giá quá do bước chéo (\ma{task5_test_014}) \\
+  3 & Manhattan / Euclid / Chebyshev 2D & Euclid nhất quán với mọi $\lambda$ khi $d(u, v) \ge$ khoảng cách thẳng \\
+  4 & Manhattan / Chebyshev & \otot Chebyshev nhất quán; \oxau Manhattan vượt chi phí thật do bước chéo \\
+  5 & Manhattan / Chebyshev & \otot Chebyshev nhất quán; \oxau Manhattan vượt chi phí thật do bước chéo (\ma{task5_test_014}) \\
 \end{bangbieu}
-
-\section{Hạn chế và hướng phát triển}
-\label{sec:kl-han-che}
-
-\begin{dssai}
-  \item Quy tắc phá hòa ($f$, rồi chỉ số đỉnh, rồi phần tử mới nhất), tập đóng và cách đặt tên nút
-        được chọn để khớp đúng bộ kiểm thử của khung; nếu testcase chính thức trên LMS dùng quy ước
-        khác, chỉ cần sửa bộ so sánh \ma{OpenEntryGreater} và các hàm đặt nhãn.
-  \item Với heuristic theo đúng công thức của đề, Task~2--5 có thể đánh giá quá chi phí thật, nên
-        A* dùng tập đóng không bảo đảm tối ưu ở các trường hợp đó.
-\end{dssai}
-
-Một số cải tiến có thể làm thêm: nhân heuristic với hệ số $\alpha$ của \eqref{eq:t2-alpha} để
-khôi phục tính chấp nhận được; dùng chi phí $-\ln(1 - P_{\text{risk}})$ nếu muốn tối đa hóa chính
-xác $P_{\text{safe}}$ ở Task~3; dùng heuristic ``khoảng cách bát giác'' $\max(\Delta) + 0{,}5\min(\Delta)$ cho Task~4 và Task~5, vừa
-chấp nhận được với bước chéo $1{,}5$ vừa sát chi phí thật hơn Chebyshev.

@@ -50,7 +50,7 @@ TEST_CASE("task5_test_001")
     CHECK(edges == 52);
     CHECK(total == doctest::Approx(60.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[1][7] == 1.5);
+    CHECK(weightMatrix[1][7] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[24][23] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -102,7 +102,7 @@ TEST_CASE("task5_test_002")
     CHECK(edges == 52);
     CHECK(total == doctest::Approx(60.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[1][7] == 1.5);
+    CHECK(weightMatrix[1][7] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[24][23] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -163,7 +163,7 @@ TEST_CASE("task5_test_003")
 
 TEST_CASE("task5_test_004")
 {
-    // Luoi trong 4x4: di cheo 3 lan, khong doi huong
+    // Luoi trong 4x4: chi di 4 huong (bat buoc re)
     const int m = 4, n = 4;
     int pcbGrid[100][100] = {
         {0, 0, 0, 0}, // 0
@@ -203,7 +203,7 @@ TEST_CASE("task5_test_004")
     CHECK(edges == 84);
     CHECK(total == doctest::Approx(102.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[0][5] == 1.5);
+    CHECK(weightMatrix[0][5] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[15][14] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -255,7 +255,7 @@ TEST_CASE("task5_test_005")
     CHECK(edges == 46);
     CHECK(total == doctest::Approx(54.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[0][5] == 1.5);
+    CHECK(weightMatrix[0][5] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[15][14] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -300,7 +300,7 @@ TEST_CASE("task5_test_006")
     CHECK(edges == 26);
     CHECK(total == doctest::Approx(30.0));
     CHECK(weightMatrix[2][3] == 1);
-    CHECK(weightMatrix[2][7] == 1.5);
+    CHECK(weightMatrix[2][7] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[11][10] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -344,7 +344,7 @@ TEST_CASE("task5_test_007")
     CHECK(edges == 22);
     CHECK(total == doctest::Approx(26.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[0][4] == 1.5);
+    CHECK(weightMatrix[0][4] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[5][4] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -405,7 +405,7 @@ TEST_CASE("task5_test_008")
     CHECK(edges == 442);
     CHECK(total == doctest::Approx(548.0));
     CHECK(weightMatrix[2][3] == 1);
-    CHECK(weightMatrix[2][13] == 1.5);
+    CHECK(weightMatrix[2][13] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -461,7 +461,7 @@ TEST_CASE("task5_test_009")
     CHECK(edges == 236);
     CHECK(total == doctest::Approx(291.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[0][9] == 1.5);
+    CHECK(weightMatrix[0][9] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[63][62] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -521,7 +521,7 @@ TEST_CASE("task5_test_010")
     CHECK(edges == 414);
     CHECK(total == doctest::Approx(510.0));
     CHECK(weightMatrix[2][3] == 1);
-    CHECK(weightMatrix[0][21] == 1.5);
+    CHECK(weightMatrix[0][21] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -581,7 +581,7 @@ TEST_CASE("task5_test_011")
     CHECK(edges == 496);
     CHECK(total == doctest::Approx(613.0));
     CHECK(weightMatrix[4][5] == 1);
-    CHECK(weightMatrix[4][15] == 1.5);
+    CHECK(weightMatrix[4][15] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -638,7 +638,7 @@ TEST_CASE("task5_test_012")
     CHECK(edges == 374);
     CHECK(total == doctest::Approx(468.0));
     CHECK(weightMatrix[1][2] == 1);
-    CHECK(weightMatrix[1][12] == 1.5);
+    CHECK(weightMatrix[1][12] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -697,7 +697,7 @@ TEST_CASE("task5_test_013")
     CHECK(edges == 382);
     CHECK(total == doctest::Approx(471.0));
     CHECK(weightMatrix[4][5] == 1);
-    CHECK(weightMatrix[1][12] == 1.5);
+    CHECK(weightMatrix[1][12] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -754,7 +754,7 @@ TEST_CASE("task5_test_014")
     CHECK(edges == 266);
     CHECK(total == doctest::Approx(329.0));
     CHECK(weightMatrix[6][7] == 1);
-    CHECK(weightMatrix[4][13] == 1.5);
+    CHECK(weightMatrix[4][13] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[63][62] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
@@ -814,11 +814,104 @@ TEST_CASE("task5_test_015")
     CHECK(edges == 424);
     CHECK(total == doctest::Approx(526.0));
     CHECK(weightMatrix[0][1] == 1);
-    CHECK(weightMatrix[0][11] == 1.5);
+    CHECK(weightMatrix[0][11] == 1.5); // 8 huong: canh cheo = 1.5
     CHECK(weightMatrix[99][98] == 1);
     CHECK(weightMatrix[0][2] == 0);
 
     freePath(path);
+}
+
+TEST_CASE("task5_test_016")
+{
+    // O loai 2 (via/vung han che) ton 2.0, cheo vao o loai 2 ton 3.0
+    // Chi phi tinh theo o DICH: di thang qua (1,0) = 2 (vao o 2) + 1 (ra o 0) = 3
+    // re hon duong vong cheo qua (1,1) = 1.5 + 1.5 + 0.5 (be) = 3.5
+    const int m = 3, n = 3;
+    int pcbGrid[100][100] = {
+        {0, 0, 0}, // 0
+        {2, 0, 0}, // 1
+        {0, 0, 0}  // 2
+    };
+    double weightMatrix[100][100];
+
+    PathNode *path = findPCBPath(pcbGrid, m, n, 0, 0, 2, 0, weightMatrix, 1);
+    std::ostringstream buffer;
+    std::streambuf *oldCout = std::cout.rdbuf(buffer.rdbuf());
+    printPath(path);
+    std::cout.rdbuf(oldCout);
+
+    CHECK(buffer.str() ==
+          "Solution Path:\n"
+          "Node: (0, 0) | f: 2 | g: 0 | h: 2\n"
+          "Node: (1, 0) | f: 3 | g: 2 | h: 1\n"
+          "Node: (2, 0) | f: 3 | g: 3 | h: 0\n");
+
+    CHECK(weightMatrix[0][3] == 2);   // thang vao o loai 2
+    CHECK(weightMatrix[4][3] == 2);   // thang vao o loai 2
+    CHECK(weightMatrix[1][3] == 3);   // cheo vao o loai 2: 2 * 1.5
+    CHECK(weightMatrix[3][0] == 1);   // tu o loai 2 ra o thuong
+    CHECK(weightMatrix[3][4] == 1);
+    CHECK(weightMatrix[0][4] == 1.5); // cheo o thuong
+
+    freePath(path);
+}
+
+TEST_CASE("task5_test_017")
+{
+    // Task 5 khong ap dung luat cam cat goc: (0,0) -> (1,1) di cheo du hai o ke la vat can
+    const int m = 2, n = 2;
+    int pcbGrid[100][100] = {
+        {0, 1},
+        {1, 0}
+    };
+    double weightMatrix[100][100];
+
+    PathNode *path = findPCBPath(pcbGrid, m, n, 0, 0, 1, 1, weightMatrix, 1);
+    std::ostringstream buffer;
+    std::streambuf *oldCout = std::cout.rdbuf(buffer.rdbuf());
+    printPath(path);
+    std::cout.rdbuf(oldCout);
+
+    CHECK(buffer.str() ==
+          "Solution Path:\n"
+          "Node: (0, 0) | f: 2 | g: 0 | h: 2\n"
+          "Node: (1, 1) | f: 1.5 | g: 1.5 | h: 0\n");
+
+    int edges = 0;
+    double total = 0;
+    for (int i = 0; i < m * n; ++i)
+        for (int j = 0; j < m * n; ++j)
+            if (weightMatrix[i][j] > 0)
+            {
+                edges++;
+                total += weightMatrix[i][j];
+            }
+    CHECK(edges == 2);
+    CHECK(total == doctest::Approx(3.0));
+    CHECK(weightMatrix[0][3] == 1.5);
+    CHECK(weightMatrix[3][0] == 1.5);
+    CHECK(weightMatrix[0][1] == 0); // khong di vao vat can
+    CHECK(weightMatrix[1][2] == 0); // vat can khong co canh ra
+
+    freePath(path);
+}
+
+TEST_CASE("task5_test_018")
+{
+    // Exit nam tren vat can -> nullptr, nhung van xay ma tran trong so
+    const int m = 2, n = 3;
+    int pcbGrid[100][100] = {
+        {0, 0, 0},
+        {0, 0, 1}
+    };
+    double weightMatrix[100][100];
+
+    PathNode *path = findPCBPath(pcbGrid, m, n, 0, 0, 1, 2, weightMatrix, 2);
+    CHECK(path == nullptr);
+    CHECK(weightMatrix[0][1] == 1);
+    CHECK(weightMatrix[0][4] == 1.5);
+    CHECK(weightMatrix[1][5] == 0);
+    CHECK(weightMatrix[2][5] == 0);
 }
 
 TEST_SUITE_END();

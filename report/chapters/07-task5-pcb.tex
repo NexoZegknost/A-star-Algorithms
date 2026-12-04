@@ -1,39 +1,39 @@
 % ==============================================================================
 % CHƯƠNG 7: TASK 5 — ĐI DÂY PCB CÓ PHẠT BẺ GÓC
 % ==============================================================================
-\chapter{Task 5: Đi dây mạch in PCB có phạt bẻ góc}
+\chapter{VLSI PCB Wire Routing with Bending Penalty}
 \label{chap:task5}
 
-\section{Mô hình hóa}
+\YeuCauBaoCao{Mô tả thuật toán chuyển lưới thành đồ thị, và cách A* lưu hướng của bước trước để tính phạt bẻ góc.}
+
+\section{Mô hình đi dây}
 \label{sec:t5-mo-hinh}
 
-Bảng mạch là lưới $m \times n$ (\ma{pcbGrid}), ô bằng $1$ là vùng bị chiếm (linh kiện), các ô
-khác đi dây được. Theo bộ khung, dây dẫn đi theo \nhanmanh{tám hướng} như Task~4: bước thẳng dài
-$1$, bước chéo dài $1{,}5$. Khác với Task~4, ở đây \emph{không} có luật cắt góc: \ma{task5_test_001}
-yêu cầu cạnh chéo từ ô $(0,1)$ sang $(1,2)$ có trọng số $1{,}5$ dù ô kề $(1,1)$ là vật cản. Nếu
-hướng của bước khác hướng của bước ngay trước (kể cả đổi giữa thẳng và chéo, hoặc quay đầu) thì
-cộng thêm phí bẻ góc $B = 0{,}5$:
+Bảng mạch là lưới $m \times n$ (\ma{pcbGrid}); ô bằng $1$ đã có linh kiện, các ô còn lại đi dây
+được. Theo bộ khung, dây đi được tám hướng như ở Task~4, bước thẳng dài $1$, bước chéo dài $1{,}5$.
+Task~5 không có luật cắt góc: \ma{task5_test_001} yêu cầu cạnh chéo từ ô $(0,1)$ sang $(1,2)$ có
+trọng số $1{,}5$ dù ô kề $(1,1)$ là vật cản. Khi hướng của một bước khác hướng của bước ngay trước
+(kể cả đổi giữa thẳng và chéo, hay quay đầu), chi phí được cộng thêm phí bẻ góc $B = 0{,}5$:
 \begin{equation}
   g(n_{k}) = g(n_{k-1}) + \ell(\text{dir}_k) + B \cdot [\,\text{dir}_k \ne \text{dir}_{k-1}\,], \qquad
   \ell = \begin{cases} 1 & \text{thẳng} \\ 1{,}5 & \text{chéo} \end{cases}, \quad B = 0{,}5,
   \label{eq:t5-cost}
 \end{equation}
-với quy ước bước đầu tiên không có hướng trước nên không bị phạt. Heuristic: Manhattan
-(\ma{mode} $1$) hoặc Chebyshev (\ma{mode} $2$) tới ô ra. Khác Task~4, theo hệ thống chấm CodeRunner,
-danh sách kết quả gồm mọi ô trên đường dây kể cả ô xuất phát, mỗi nút mang tên là tọa độ dạng
-\ma{(x, y)}; khi ô xuất phát trùng ô ra, hàm trả \ma{nullptr} nhưng
-\emph{vẫn} điền ma trận trọng số (\ma{task5_test_007}).
+trong đó bước đầu tiên không có hướng trước nên không bị phạt. Heuristic là Manhattan (\ma{mode}
+$1$) hoặc Chebyshev (\ma{mode} $2$) tới ô ra. Theo testcase CodeRunner, danh sách kết quả của Task~5
+có mọi ô trên đường dây, kể cả ô xuất phát, và tên mỗi nút là tọa độ dạng \ma{(x, y)}. Khi ô xuất
+phát trùng ô ra, hàm trả về \ma{nullptr} nhưng vẫn điền ma trận trọng số (\ma{task5_test_007}).
 
-\section{Thuật toán biến đổi lưới thành đồ thị}
+\section{Ma trận trọng số}
 \label{sec:t5-bien-doi}
 
-\paragraph{Đánh số đỉnh} Ô $(x, y)$ ứng với đỉnh $\text{id}(x, y) = x \cdot n + y$; ngược lại
-$x = \lfloor \text{id} / n \rfloor$, $y = \text{id} \bmod n$. Ánh xạ này là song ánh từ tập ô lên
-$\{0, \dots, mn - 1\}$, nên ma trận \ma{weightMatrix[100][100]} biểu diễn được lưới có $mn \le 100$ ô.
+\paragraph{Đánh số đỉnh} Ô $(x, y)$ là đỉnh $\text{id}(x, y) = x \cdot n + y$, và ngược lại
+$x = \lfloor \text{id} / n \rfloor$, $y = \text{id} \bmod n$. Đây là song ánh từ tập ô lên
+$\{0, \dots, mn - 1\}$, nên \ma{weightMatrix[100][100]} chứa được lưới có tối đa 100 ô.
 
-\paragraph{Dựng cạnh} Với mỗi ô tự do $(x, y)$ và mỗi hướng $(\Delta x, \Delta y)$ trong tám hướng,
-nếu ô $(x + \Delta x, y + \Delta y)$ nằm trong lưới và tự do thì gán trọng số $1$ (thẳng) hoặc
-$1{,}5$ (chéo). Mỗi cạnh vô hướng được sinh hai lần (một lần từ mỗi đầu), nên ma trận đối xứng.
+\paragraph{Dựng cạnh} Với mỗi ô trống $(x, y)$ và mỗi hướng $(\Delta x, \Delta y)$, nếu ô
+$(x + \Delta x, y + \Delta y)$ nằm trong lưới và cũng trống thì gán trọng số $1$ cho bước thẳng hoặc
+$1{,}5$ cho bước chéo. Mỗi cạnh được gán hai lần, một lần từ mỗi đầu, nên ma trận đối xứng.
 
 \begin{lstlisting}[style=gia, caption={Biến đổi lưới PCB thành ma trận trọng số}, label={lst:t5-bien-doi}]
 function BuildGraph(pcbGrid, $m$, $n$, weightMatrix)
@@ -47,9 +47,9 @@ function BuildGraph(pcbGrid, $m$, $n$, weightMatrix)
                 weightMatrix$[x n + y][x' n + y'] \gets$ (diagonal ? 1.5 : 1)
 \end{lstlisting}
 
-Thuật toán duyệt mỗi ô và tám hướng một lần nên tốn $O(mn)$ thời gian, cộng $O(100^2)$ để xóa
-ma trận đầu vào. Ở \ma{task5_test_001} (lưới $5 \times 5$, 6 ô bị chiếm) ma trận có đúng 52 phần
-tử dương với tổng trọng số 60, khớp với kiểm tra của bộ khung.
+Mỗi ô và mỗi hướng được duyệt một lần nên thời gian là $O(mn)$, cộng $O(100^2)$ để xóa ma trận đầu
+vào. Ở \ma{task5_test_001} (lưới $5 \times 5$, 6 ô bị chiếm), ma trận có 52 phần tử dương, tổng trọng
+số 60, đúng như bộ khung kiểm tra.
 
 \begin{figure}[H]
   \centering
@@ -99,24 +99,23 @@ tử dương với tổng trọng số 60, khớp với kiểm tra của bộ kh
     \textbf{15} & \mz & \mz & \mz & \mz & \mz & \mz & \mz & \mz & \mz & \mz & \mt & \mo & \mz & \mz & \mo & \mz \\  \end{tabular}
 \end{table}
 
-Các hàng $5$, $6$, $12$ toàn $0$ vì đó là ô bị chiếm. Hàng $0$ chỉ có hai số $1$ (đỉnh $1$ và $4$)
-vì ô chéo $(1,1)$ bị chiếm. Hàng $10$ (ô $(2,2)$) có ba cạnh thẳng tới $9, 11, 14$ và ba cạnh chéo
-$1{,}5$ tới $7, 13, 15$; hai láng giềng phía trên $(1,1)$, $(1,2)$ bị chiếm. Cạnh chéo $10 \to 7$ vẫn
-tồn tại dù ô kề $(1,2)$ bị chiếm, đúng quy ước không có luật cắt góc.
+Các hàng $5$, $6$, $12$ toàn $0$ vì đó là ô bị chiếm. Hàng $0$ chỉ có hai số $1$ (tới đỉnh $1$ và
+$4$) vì ô chéo $(1,1)$ bị chiếm. Hàng $10$, tức ô $(2,2)$, có ba cạnh thẳng tới $9, 11, 14$ và ba cạnh
+chéo $1{,}5$ tới $7, 13, 15$; hai ô phía trên là $(1,1)$ và $(1,2)$ bị chiếm. Cạnh chéo $10 \to 7$ vẫn
+có dù ô kề $(1,2)$ bị chiếm, vì Task~5 không áp dụng luật cắt góc.
 
-\section{Duy trì hướng trước đó trong A*}
+\section{Không gian trạng thái}
 \label{sec:t5-huong}
 
-Phí bẻ góc phụ thuộc vào \emph{bước trước}, nên nếu chỉ dùng ô làm trạng thái thì chi phí của một
-cung không còn cố định: hai đường cùng tới một ô với hướng khác nhau có tương lai khác nhau, và
-đường có $g$ lớn hơn một chút có thể bị loại dù sau đó đi tiếp rẻ hơn.
+Phí bẻ góc phụ thuộc vào bước trước. Nếu trạng thái chỉ là ô thì chi phí một cung không cố định:
+hai đường tới cùng một ô theo hai hướng khác nhau sẽ tốn khác nhau ở bước sau, và đường có $g$ lớn
+hơn một chút có thể bị loại dù đi tiếp lại rẻ hơn.
 
-Chương trình giải quyết bằng cách \nhanmanh{mở rộng không gian trạng thái}: mỗi trạng thái là
-cặp $(\text{ô},\ \text{hướng vào})$, hướng vào thuộc tám hướng hoặc $\varnothing$ (chỉ dùng cho điểm
-xuất phát). Trạng thái được mã hóa thành $9 \cdot \text{id}(\text{ô}) + \text{hướng}$; lõi A* dùng
-chung chỉ cần biết ``9 trạng thái thuộc cùng một đỉnh'' để phá hòa theo chỉ số ô
-(\Muc{sec:loi}). Khi hai trạng thái của cùng một ô có $f$ bằng nhau, trạng thái được đưa vào sau
-được lấy ra trước.
+Vì vậy chương trình đưa hướng vào trạng thái. Mỗi trạng thái là cặp $(\text{ô},\ \text{hướng vào})$,
+trong đó hướng vào là một trong tám hướng, hoặc $\varnothing$ cho điểm xuất phát. Trạng thái được mã
+hóa thành $9 \cdot \text{id}(\text{ô}) + \text{hướng}$. Lõi A* chỉ cần biết 9 trạng thái liền nhau
+thuộc cùng một ô để phá hòa theo chỉ số ô (\Muc{sec:loi}); nếu hai trạng thái của cùng một ô có $f$
+bằng nhau, trạng thái vào sau được lấy ra trước.
 
 \begin{khungcongthuc}[Cung trong đồ thị trạng thái]
   \begin{equation}
@@ -145,8 +144,8 @@ for (int incoming = 0; incoming < STATES_PER_CELL; ++incoming) {
 \end{khungma}
 
 \begin{dinhly}
-  Đường đi trong đồ thị trạng thái từ $(s, \varnothing)$ tới một trạng thái bất kỳ của ô ra tương
-  ứng một-một với đường dây trên lưới, và chi phí của chúng bằng nhau.
+  Các đường đi trong đồ thị trạng thái từ $(s, \varnothing)$ tới một trạng thái của ô ra tương ứng
+  một-một với các đường dây trên lưới, và hai đường tương ứng có cùng chi phí.
 \end{dinhly}
 
 \begin{loigiai}
@@ -156,24 +155,24 @@ for (int incoming = 0; incoming < STATES_PER_CELL; ++incoming) {
   mỗi cung \eqref{eq:t5-state} bằng đúng số hạng tương ứng của \eqref{eq:t5-cost}.
 \end{loigiai}
 
-Nhờ tương ứng này, A* trên đồ thị trạng thái với heuristic nhất quán cho đường dây tối ưu. Chebyshev
-nhất quán vì mỗi bước (thẳng hay chéo) làm khoảng cách Chebyshev giảm tối đa $1$ và tốn ít nhất $1$.
-Manhattan \emph{không} chấp nhận được: một bước chéo làm nó giảm $2$ nhưng chỉ tốn $1{,}5$. Đồ thị
-trạng thái có $9mn$ đỉnh và tối đa $72mn$ cung, nên độ phức tạp là $O(mn \log(mn))$.
+Do đó, chạy A* trên đồ thị trạng thái với heuristic nhất quán sẽ cho đường dây tối ưu. Chebyshev
+nhất quán vì mỗi bước làm khoảng cách Chebyshev giảm nhiều nhất $1$ và tốn ít nhất $1$. Manhattan
+không chấp nhận được, vì một bước chéo làm nó giảm $2$ mà chỉ tốn $1{,}5$. Đồ thị trạng thái có $9mn$
+đỉnh và tối đa $72mn$ cung, nên độ phức tạp là $O(mn \log(mn))$.
 
-\begin{canhbao}[Manhattan có thể cho đường không tối ưu]
-  Ở \ma{task5_test_014} (lưới $8 \times 8$, \ma{mode} $1$), đầu ra mong đợi có $g = 10{,}5$, trong
-  khi đường \ma{Up, Up-Right}$\times 4$\ma{, Up} chỉ tốn $1 + 2 + 1{,}5 \cdot 3 + 1{,}5 = 9$. Với
-  Manhattan, các trạng thái trên đường rẻ hơn bị đẩy lùi vì $h$ đánh giá quá, và tập đóng ngăn chúng
-  được sửa lại sau khi đích đã được lấy ra. Chương trình tái hiện đúng kết quả $10{,}5$ này.
+\begin{canhbao}[Manhattan cho chi phí 10,5 thay vì 9 ở \ma{task5_test_014}]
+  Ở \ma{task5_test_014} (lưới $8 \times 8$, \ma{mode} $1$), đáp án có $g = 10{,}5$, trong khi đường
+  \ma{Up, Up-Right}$\times 4$\ma{, Up} chỉ tốn $1 + 2 + 1{,}5 \cdot 3 + 1{,}5 = 9$. Với Manhattan, các
+  trạng thái trên đường rẻ hơn bị xếp sau vì $h$ quá lớn, và khi đích đã được lấy ra thì A* dừng,
+  không xét lại chúng. Chương trình cho đúng kết quả $10{,}5$ như đáp án.
 \end{canhbao}
 
-\section{Vết thực thi trên bảng mạch mẫu}
+\section{Ví dụ bảng mạch $4 \times 4$}
 \label{sec:t5-vet}
 
-Đi dây từ $(0,0)$ tới $(3,3)$ trên \Hinh{fig:t5-luoi}, \ma{mode} $= 1$. Trạng thái được viết
-$(x,y)^{d}$ với $d \in \{U, D, L, R, UL, UR, DL, DR, -\}$; cột phải liệt kê các trạng thái chính được
-đưa vào \OPEN{}; các trạng thái bị lược đều có $f \ge 8$ nên không bao giờ được lấy ra trước đích.
+Đi dây từ $(0,0)$ tới $(3,3)$ trên \Hinh{fig:t5-luoi} với \ma{mode} $= 1$. Trạng thái được viết là
+$(x,y)^{d}$, $d \in \{U, D, L, R, UL, UR, DL, DR, -\}$. Cột phải chỉ ghi các trạng thái chính được
+đưa vào \OPEN{}; những trạng thái không ghi đều có $f \ge 8$ nên không được lấy ra trước đích.
 
 \begin{bangbieu}{Vết A* của Task 5 trên đồ thị trạng thái (Manhattan)}{tab:t5-vet}{C{0.8cm} C{3.3cm} Y}
   \hangtieude \thead{Vòng} & \thead{Mở rộng $(g; h; f)$} & \thead{Đưa vào \OPEN{} (chính)} \\
@@ -188,19 +187,19 @@ $(x,y)^{d}$ với $d \in \{U, D, L, R, UL, UR, DL, DR, -\}$; cột phải liệt
   8  & $(2,1)^{DR}\ (3; 3; 6)$ & $(3,2)^{DR}\ (4{,}5; 1; 5{,}5)$, $(2,2)^{R}\ (4{,}5; 2; 6{,}5)$, $(3,1)^{D}\ (4{,}5; 2; 6{,}5)$ \\
   9  & $(3,2)^{DR}\ (4{,}5; 1; 5{,}5)$ & $(3,3)^{R}\ (6; 0; 6)$ \textit{(bẻ góc)}, $(2,3)^{UR}\ (6{,}5; 1; 7{,}5)$ \\
   10 & $(3,1)^{DR}\ (4; 2; 6)$ & $(3,2)^{R}\ (5{,}5; 1; 6{,}5)$, $(2,2)^{UR}\ (6; 2; 8)$ \\
-  11 & $(3,3)^{R}\ (6; 0; 6)$ & Trạng thái của ô ra được lấy ra, dừng \\
+  11 & $(3,3)^{R}\ (6; 0; 6)$ & Lấy ra trạng thái của ô ra, dừng \\
 \end{bangbieu}
 
-Ở các vòng 1--5, nhiều trạng thái cùng có $f = 6$; quy tắc phá hòa chọn ô có chỉ số nhỏ hơn nên
-nhánh ``sang phải'' theo hàng 0 (ô $1, 2, 3$) được mở rộng trước nhánh ``đi xuống'' (ô $4, 8$). Nhánh
-sang phải phải bẻ góc ở $(0,3)$ và tới $(2,3)$ với $f = 6{,}5$, còn nhánh đi xuống bẻ một lần ở
-$(1,0)$, chạy chéo hai bước rồi bẻ thêm một lần vào ô ra với $f = 6$, nên thắng.
+Từ vòng 1 đến vòng 5 có nhiều trạng thái cùng $f = 6$. Quy tắc phá hòa chọn ô có chỉ số nhỏ hơn,
+nên nhánh đi sang phải theo hàng 0 (ô $1, 2, 3$) được mở rộng trước nhánh đi xuống (ô $4, 8$). Nhánh
+sang phải phải bẻ góc ở $(0,3)$ và tới $(2,3)$ với $f = 6{,}5$. Nhánh đi xuống bẻ một lần ở $(1,0)$,
+đi chéo hai bước rồi bẻ thêm một lần để vào ô ra với $f = 6$, nên được chọn.
 
-\begin{ketqua}[Kết quả Task 5 trên bảng mạch mẫu]
-  Danh sách \ma{(0, 0), (1, 0), (2, 1), (3, 2), (3, 3)}, tức các bước Down, Down-Right, Down-Right, Right:
-  $g = 1 + (1{,}5 + 0{,}5) + 1{,}5 + (1 + 0{,}5) = 6$, hai lần bẻ góc. Đường theo hàng 0 rồi đi xuống
-  (\ma{Right}$\times 3$, \ma{Down}$\times 3$) dài $6$ nhưng $g = 6{,}5$; đường \ma{Down, Down-Right,
-  Right, Down-Right} cũng tốn $6{,}5$.
+\begin{ketqua}[Đường dây có chi phí 6, bẻ góc hai lần]
+  Danh sách \ma{(0, 0), (1, 0), (2, 1), (3, 2), (3, 3)}, ứng với các bước Down, Down-Right,
+  Down-Right, Right: $g = 1 + (1{,}5 + 0{,}5) + 1{,}5 + (1 + 0{,}5) = 6$, có hai lần bẻ góc. Đường đi
+  hết hàng 0 rồi đi xuống (\ma{Right}$\times 3$, \ma{Down}$\times 3$) dài $6$ nhưng có $g = 6{,}5$;
+  đường \ma{Down, Down-Right, Right, Down-Right} cũng tốn $6{,}5$.
 \end{ketqua}
 
 \section{So sánh heuristic}
@@ -215,7 +214,7 @@ $(1,0)$, chạy chéo hai bước rồi bẻ thêm một lần vào ô ra với 
 \end{bangbieu}
 \nguonbang{\ma{make report-data}, hạt giống 5. Chebyshev nhất quán nên chi phí của nó là tối ưu.}
 
-Trên ba bảng mạch này Manhattan cho cùng chi phí tối ưu mà chỉ mở rộng $5$ tới $9$ lần ít trạng
-thái hơn, vì Chebyshev bỏ qua cả độ dài $1{,}5$ của bước chéo lẫn phí bẻ góc. Tuy vậy
-\ma{task5_test_014} cho thấy Manhattan không có bảo đảm: khi cần chắc chắn tối ưu phải dùng
-Chebyshev, còn khi cần nhanh thì Manhattan là lựa chọn hợp lý.
+Trên ba bảng mạch này, Manhattan cho chi phí tối ưu như Chebyshev nhưng mở rộng ít trạng thái hơn
+từ 5 đến 9 lần, vì Chebyshev bỏ qua cả độ dài $1{,}5$ của bước chéo và phí bẻ góc. Tuy vậy
+\ma{task5_test_014} cho thấy Manhattan có lúc trả đường không tối ưu. Khi phải chắc chắn có đường tối
+ưu thì dùng Chebyshev; khi cần nhanh thì dùng Manhattan.

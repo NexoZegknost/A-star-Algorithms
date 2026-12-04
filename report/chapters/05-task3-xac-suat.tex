@@ -1,38 +1,41 @@
 % ==============================================================================
 % CHƯƠNG 5: TASK 3 — TÌM ĐƯỜNG DƯỚI RỦI RO XÁC SUẤT
 % ==============================================================================
-\chapter{Task 3: Tìm đường dưới rủi ro xác suất}
+\chapter{Probabilistic Pathfinding under Hazard Risk}
 \label{chap:task3}
 
-\section{Mô hình hóa}
+\YeuCauBaoCao{Phân tích ảnh hưởng của hệ số phạt $\lambda$ tới việc chọn đường (ngắn và rủi ro hay dài và an toàn), có ví dụ tính toán cụ thể.}
+
+\section{Chi phí kỳ vọng}
 \label{sec:t3-mo-hinh}
 
-Mỗi cung $(u, v)$ có độ dài $d(u, v) > 0$ (\ma{distMatrix}) và xác suất sự cố
-$P_{\text{risk}}(u, v) \in [0, 1)$ (\ma{riskMatrix}). Với hệ số phạt $\lambda \ge 0$, chi phí kỳ
-vọng của một cung và của cả đường đi là
+Cung $(u, v)$ có độ dài $d(u, v) > 0$ (\ma{distMatrix}) và xác suất xảy ra sự cố
+$P_{\text{risk}}(u, v) \in [0, 1)$ (\ma{riskMatrix}). Với hệ số phạt $\lambda \ge 0$, chi phí kỳ vọng
+của một cung và của cả đường đi là
 \begin{equation}
   c_\lambda(u, v) = d(u, v) + \lambda\, P_{\text{risk}}(u, v), \qquad
   g(n) = \sum_{(u, v) \in \text{path}} \big[d(u, v) + \lambda\, P_{\text{risk}}(u, v)\big].
   \label{eq:t3-cost}
 \end{equation}
-Có thể hiểu $\lambda$ là ``giá'' của một sự cố: nếu sự cố trên cung $(u, v)$ gây thiệt hại
-$\lambda$ thì thiệt hại kỳ vọng là $\lambda P_{\text{risk}}(u, v)$, nên $g$ là tổng độ dài cộng
-thiệt hại kỳ vọng. Giả sử các sự cố độc lập, xác suất đi trọn đường mà không gặp sự cố là
+Có thể xem $\lambda$ là thiệt hại khi xảy ra một sự cố. Khi đó thiệt hại kỳ vọng trên cung
+$(u, v)$ là $\lambda P_{\text{risk}}(u, v)$, và $g$ là tổng độ dài cộng tổng thiệt hại kỳ vọng. Nếu
+các sự cố độc lập với nhau, xác suất đi hết đường mà không gặp sự cố nào là
 \begin{equation}
   \NoiBat{P_{\text{safe}}(\text{path}) = \prod_{(u, v) \in \text{path}} \big(1 - P_{\text{risk}}(u, v)\big)}.
   \label{eq:t3-psafe}
 \end{equation}
-Heuristic là khoảng cách Manhattan (\ma{mode} $1$) hoặc Euclid (\ma{mode} $2$) trên tọa độ 2D;
-hệ thống chấm còn dùng \ma{mode} $3$ là khoảng cách Chebyshev, nên chương trình hỗ trợ cả ba.
+Heuristic là khoảng cách trên tọa độ 2D: Manhattan (\ma{mode} $1$), Euclid (\ma{mode} $2$) hoặc
+Chebyshev (\ma{mode} $3$, có trong bản đề 25/11). Vì $h_C \le h_E$, khi Euclid nhất quán thì
+Chebyshev cũng nhất quán, nhưng ước lượng thấp hơn nên A* thường phải mở rộng nhiều đỉnh hơn.
 
-\section{Cài đặt}
+\section{Xác suất an toàn}
 \label{sec:t3-cai-dat}
 
-Hàm dựng đồ thị với chi phí \eqref{eq:t3-cost} rồi gọi lõi A*. Tên mỗi nút là tọa độ của điểm,
-ví dụ \ma{(3,-2)}. Sau khi có đường đi,
-$P_{\text{safe}}$ được tích lũy dọc danh sách và ghi vào trường \ma{pSafe} (có sẵn trong \ma{PathNode} của khung) của từng nút, nên nút
-thứ $i$ chứa xác suất an toàn của đoạn đường từ nguồn tới nó (nút đầu bằng $1$, nút cuối là
-$P_{\text{safe}}$ của cả đường).
+Hàm dựng đồ thị với chi phí \eqref{eq:t3-cost} rồi gọi lõi A*. Tên mỗi nút là tọa độ của điểm, ví
+dụ \ma{(3,-2)}. Khi đã có đường đi, chương trình nhân dần các thừa số $1 - P_{\text{risk}}$ dọc danh
+sách và ghi vào trường \ma{pSafe} của từng nút. Nút thứ $i$ vì vậy lưu xác suất an toàn của đoạn từ
+nguồn tới nó: nút đầu có $1$, nút cuối có $P_{\text{safe}}$ của cả đường. Gọi
+\ma{printPath(head, true)} sẽ in thêm cột này.
 
 \begin{khungma}{Algo.cpp (trích findProbabilisticPath)}{C++}
 PathNode *head = toLinkedList(result, graph, labels);
@@ -44,18 +47,18 @@ for (size_t i = 0; i < result.nodes.size(); ++i, node = node->next) {
 }
 \end{khungma}
 
-Với $\lambda \ge 0$ ta có $c_\lambda(u, v) \ge d(u, v)$, nên nếu $d(u, v)$ không nhỏ hơn khoảng
-cách Euclid giữa hai đầu cung thì $h_E$ nhất quán với \emph{mọi} $\lambda$. Ngược lại, $h_E$ không
-phụ thuộc $\lambda$, nên khi $\lambda$ lớn, phần rủi ro chiếm tỉ trọng lớn trong $g$ và heuristic
-trở nên kém thông tin hơn.
+Vì $\lambda \ge 0$ nên $c_\lambda(u, v) \ge d(u, v)$. Do đó, nếu $d(u, v)$ không nhỏ hơn khoảng
+cách Euclid giữa hai đầu cung thì $h_E$ nhất quán với mọi $\lambda$. Mặt khác $h_E$ không phụ thuộc
+$\lambda$: khi $\lambda$ lớn, phần rủi ro chiếm phần lớn $g$ mà heuristic không ước lượng phần này,
+nên nó dẫn hướng kém hơn.
 
-\section{Ảnh hưởng của $\lambda$: phân tích tổng quát}
+\section{Ảnh hưởng của $\lambda$}
 \label{sec:t3-ly-thuyet}
 
-Với mỗi đường $P$ đặt $D(P) = \sum d(u, v)$ và $S(P) = \sum P_{\text{risk}}(u, v)$. Khi đó
-$g_\lambda(P) = D(P) + \lambda S(P)$ là hàm \nhanmanh{tuyến tính} theo $\lambda$, và chi phí tối ưu
-$G(\lambda) = \min_P g_\lambda(P)$ là cực tiểu của hữu hạn hàm tuyến tính nên là hàm lõm, tuyến
-tính từng khúc. Mỗi khúc ứng với một đường tối ưu.
+Với mỗi đường $P$, đặt $D(P) = \sum d(u, v)$ và $S(P) = \sum P_{\text{risk}}(u, v)$. Khi đó
+$g_\lambda(P) = D(P) + \lambda S(P)$ là hàm bậc nhất theo $\lambda$. Chi phí tối ưu
+$G(\lambda) = \min_P g_\lambda(P)$ là cực tiểu của hữu hạn hàm bậc nhất, nên là hàm lõm, tuyến tính
+từng khúc, mỗi khúc ứng với một đường tối ưu.
 
 \begin{dinhly}[Tính đơn điệu theo $\lambda$]
   \label{dl:t3-don-dieu}
@@ -70,22 +73,21 @@ tính từng khúc. Mỗi khúc ứng với một đường tối ưu.
   $D_1 - D_2 \le \lambda_1 (S_2 - S_1) \le 0$, tức $D_1 \le D_2$.
 \end{loigiai}
 
-Nghĩa là khi tăng $\lambda$, lời giải chỉ có thể chuyển sang đường \nhanmanh{dài hơn nhưng ít rủi
-ro hơn}, không bao giờ quay ngược lại. Giữa hai đường $A$ (ngắn, rủi ro) và $B$ (dài, an toàn),
-điểm chuyển là
+Như vậy khi $\lambda$ tăng, lời giải chỉ có thể chuyển sang đường dài hơn và ít rủi ro hơn. Với
+hai đường $A$ (ngắn, rủi ro) và $B$ (dài, an toàn), ngưỡng chuyển từ $A$ sang $B$ là
 \begin{equation}
   \NoiBat{\lambda^\ast = \frac{D(B) - D(A)}{S(A) - S(B)}}.
   \label{eq:t3-nguong}
 \end{equation}
-Ngoài ra $1 - P_{\text{safe}} \le S$ (bất đẳng thức hợp) và $P_{\text{safe}} \approx e^{-S}$ khi
-các xác suất nhỏ, nên giảm $S$ cũng làm tăng $P_{\text{safe}}$.
+Ngoài ra $1 - P_{\text{safe}} \le S$ theo bất đẳng thức hợp, và $P_{\text{safe}} \approx e^{-S}$
+khi các xác suất nhỏ. Vì vậy giảm $S$ thì $P_{\text{safe}}$ tăng.
 
-\section{Ví dụ tính toán}
+\section{Ví dụ 4 điểm}
 \label{sec:t3-vi-du}
 
-Xét 4 điểm $0(0,0)$, $1(5,0)$, $2(5,4)$, $3(10,0)$ với đường ngắn $A = 0 \to 1 \to 3$ có
-$d = 5 + 5$, mỗi cung rủi ro $0{,}5$, và đường an toàn $B = 0 \to 2 \to 3$ có $d = 7 + 7$, rủi ro
-$0$ (\Hinh{fig:t3-vi-du}).
+Xét 4 điểm $0(0,0)$, $1(5,0)$, $2(5,4)$, $3(10,0)$ như \Hinh{fig:t3-vi-du}. Đường ngắn
+$A = 0 \to 1 \to 3$ có $d = 5 + 5$ và mỗi cung rủi ro $0{,}5$. Đường an toàn $B = 0 \to 2 \to 3$ có
+$d = 7 + 7$ và không có rủi ro.
 
 \begin{figure}[H]
   \centering
@@ -121,8 +123,25 @@ $D(B) = 14$, $S(B) = 0$, $P_{\text{safe}}(B) = 1$. Do đó
   10   & $0 \to 2 \to 3$ & 14 & 1    & \\
 \end{bangbieu}
 
-Vết A* với $\lambda = 6$ (Euclid: $h(0) = 10$, $h(1) = 5$, $h(2) = \sqrt{41} \approx 6{,}403$,
-$h(3) = 0$) cho thấy cơ chế chuyển đường:
+Hai lần chạy của \ma{demo/main.cpp} trên ví dụ này (heuristic Euclid), in bằng
+\ma{printPath(path, true)}:
+\begin{center}\small\ttfamily
+\begin{tabular}{l}
+  \textrm{\normalsize $\lambda = 3$:}\\
+  Node: (0,0) | f: 10 | g: 0 | h: 10 | pSafe: 1\\
+  Node: (5,0) | f: 11.5 | g: 6.5 | h: 5 | pSafe: 0.5\\
+  Node: (10,0) | f: 13 | g: 13 | h: 0 | pSafe: 0.25\\[4pt]
+  \textrm{\normalsize $\lambda = 10$:}\\
+  Node: (0,0) | f: 10 | g: 0 | h: 10 | pSafe: 1\\
+  Node: (5,4) | f: 13.4031 | g: 7 | h: 6.40312 | pSafe: 1\\
+  Node: (10,0) | f: 14 | g: 14 | h: 0 | pSafe: 1
+\end{tabular}
+\end{center}
+Với $\lambda = 3 < 4$ chương trình giữ đường $A$, $g = 10 + 3 = 13$ và $P_{\text{safe}} = 0{,}25$; với
+$\lambda = 10$ nó chuyển sang $B$, $g = 14$ và $P_{\text{safe}} = 1$.
+
+Vết A* với $\lambda = 6$, heuristic Euclid ($h(0) = 10$, $h(1) = 5$,
+$h(2) = \sqrt{41} \approx 6{,}403$, $h(3) = 0$):
 
 \begin{bangbieu}{Vết A* của Task 3, $\lambda = 6$}{tab:t3-vet}{C{1cm} C{4cm} Y}
   \hangtieude \thead{Vòng} & \thead{Mở rộng $(g; h; f)$} & \thead{Nới lỏng} \\
@@ -130,16 +149,17 @@ $h(3) = 0$) cho thấy cơ chế chuyển đường:
   1 & $0\ (0;\ 10;\ 10)$ & $1$: $g = 5 + 6 \cdot 0{,}5 = 8$, $f = 13$;\ \ $2$: $g = 7$, $f = 13{,}403$ \\
   2 & $1\ (8;\ 5;\ 13)$ & $3$: $g = 8 + 5 + 3 = 16$, $f = 16$ \\
   3 & $2\ (7;\ 6{,}403;\ 13{,}403)$ & $3$: $g = 7 + 7 = 14 < 16$, cập nhật $f = 14$ \\
-  4 & $3\ (14;\ 0;\ 14)$ & Đích, dừng: đường $0 \to 2 \to 3$, $P_{\text{safe}} = 1$ \\
+  4 & $3\ (14;\ 0;\ 14)$ & Lấy ra đích, dừng: đường $0 \to 2 \to 3$, $P_{\text{safe}} = 1$ \\
 \end{bangbieu}
 
-\section{Thực nghiệm trên lưới có vùng nguy hiểm}
+\section{Ví dụ lưới $6 \times 6$}
 \label{sec:t3-thuc-nghiem}
 
-Lưới $6 \times 6$ điểm cách nhau 10 đơn vị, mỗi điểm nối với điểm bên phải, bên dưới (độ dài
-$10$--$12$) và chéo dưới phải (độ dài $15$--$16$, luôn $\ge 10\sqrt{2}$ nên $h_E$ nhất quán). Các
-cạnh xuất phát từ vùng $4 \times 4$ bên trong có rủi ro $0{,}05$--$0{,}2$ (cạnh thẳng) hoặc
-$0{,}1$--$0{,}3$ (cạnh chéo); ở viền ngoài rủi ro dưới $0{,}01$. Đi từ góc $0$ tới góc đối diện $35$.
+Lưới gồm $6 \times 6$ điểm cách nhau 10 đơn vị. Mỗi điểm nối với điểm bên phải và bên dưới (độ
+dài từ 10 đến 12) và với điểm chéo dưới phải (độ dài 15 hoặc 16, luôn $\ge 10\sqrt{2}$ nên $h_E$
+nhất quán). Cạnh xuất phát trong vùng $4 \times 4$ ở giữa có rủi ro từ $0{,}05$ đến $0{,}2$ nếu là
+cạnh thẳng, từ $0{,}1$ đến $0{,}3$ nếu là cạnh chéo; cạnh ở viền ngoài có rủi ro dưới $0{,}01$. Đường
+đi từ góc $0$ tới góc đối diện $35$.
 
 \begin{bangbieu}{Ảnh hưởng của $\lambda$ trên lưới $6\times 6$}{tab:t3-luoi}{C{1.2cm} C{1.6cm} C{1.4cm} C{1.6cm} C{1.8cm} C{1.6cm} Z}
   \hangtieude \thead{$\lambda$} & \thead{Bước} & \thead{$D$} & \thead{$S$} & \thead{$g$} & \thead{$P_{\text{safe}}$} & \thead{Mở rộng} \\
@@ -152,26 +172,26 @@ $0{,}1$--$0{,}3$ (cạnh chéo); ở viền ngoài rủi ro dưới $0{,}01$. Đ
   200 & 9 & 99 & 0,041 & 107,294 & \otot 0,959 & 29 \\
   500 & 9 & 99 & 0,041 & 119,736 & \otot 0,959 & 27 \\
 \end{bangbieu}
-\nguonbang{\ma{make report-data}, hạt giống 99. Ba đường: $A$ cắt chéo qua vùng nguy hiểm, $B$ men
-theo mép vùng, $C$ đi vòng theo viền lưới.}
+\nguonbang{\ma{make report-data}, hạt giống 99. Đường $A$ cắt chéo qua vùng nguy hiểm, $B$ men theo
+mép vùng, $C$ đi vòng theo viền lưới.}
 
-Áp dụng \eqref{eq:t3-nguong}: $\lambda^\ast_{AB} = (87 - 77)/(0{,}913 - 0{,}279) \approx 15{,}8$ và
-$\lambda^\ast_{BC} = (99 - 87)/(0{,}279 - 0{,}041) \approx 50{,}4$, khớp với bảng: đường đổi giữa
-$\lambda = 10$ và $25$, rồi giữa $50$ và $100$.
+Theo \eqref{eq:t3-nguong}, $\lambda^\ast_{AB} = (87 - 77)/(0{,}913 - 0{,}279) \approx 15{,}8$ và
+$\lambda^\ast_{BC} = (99 - 87)/(0{,}279 - 0{,}041) \approx 50{,}4$. Bảng cho kết quả khớp: đường đổi
+lần thứ nhất giữa $\lambda = 10$ và $25$, lần thứ hai giữa $50$ và $100$.
 
-\begin{ketqua}[Kết luận về tham số $\lambda$]
+\begin{ketqua}[$\lambda$ quyết định đường đi như sau]
   \begin{itemize}
-    \item $\lambda$ nhỏ: ưu tiên đường ngắn, rủi ro cao ($P_{\text{safe}} = 0{,}35$).
-          $\lambda$ lớn: chấp nhận đi xa hơn $29\%$ để $P_{\text{safe}}$ tăng lên $0{,}96$.
-    \item Lời giải thay đổi theo từng bậc tại các ngưỡng \eqref{eq:t3-nguong}; $D$ không giảm và
-          $S$ không tăng theo $\lambda$, đúng Định lý~\ref{dl:t3-don-dieu}.
+    \item Với $\lambda$ nhỏ, A* chọn đường ngắn nhưng rủi ro ($P_{\text{safe}} = 0{,}35$). Với
+          $\lambda$ lớn, đường dài hơn $29\%$ nhưng $P_{\text{safe}}$ tăng lên $0{,}96$.
+    \item Lời giải đổi theo từng bậc tại các ngưỡng \eqref{eq:t3-nguong}. Khi $\lambda$ tăng, $D$
+          không giảm và $S$ không tăng, đúng với tính đơn điệu đã chứng minh ở trên.
     \item Số đỉnh mở rộng tăng từ 10 lên khoảng 30 khi $\lambda$ tăng, vì $h_E$ chỉ ước lượng phần
-          độ dài, không ước lượng phần rủi ro $\lambda S$.
+          độ dài chứ không ước lượng phần rủi ro $\lambda S$.
   \end{itemize}
 \end{ketqua}
 
-\begin{luuy}[Manhattan ở Task 3]
-  Trên ví dụ 4 điểm, $h_M(2) = 5 + 4 = 9 > h^\ast(2) = 7$ nên Manhattan không chấp nhận được với các
-  cạnh xiên. Với $\lambda = 10$ chế độ này vẫn chọn đúng đường $B$ (đã kiểm thử), nhưng chỉ Euclid được bảo đảm
-  tối ưu khi độ dài cạnh không nhỏ hơn khoảng cách thẳng giữa hai đầu cạnh.
+\begin{luuy}[Manhattan vượt chi phí thật khi cạnh đi xiên]
+  Ở ví dụ 4 điểm, $h_M(2) = 5 + 4 = 9 > h^\ast(2) = 7$, nên với cạnh xiên Manhattan không chấp nhận
+  được. Khi chạy thử với $\lambda = 10$, chế độ này vẫn chọn đường $B$. Tuy vậy chỉ Euclid được bảo
+  đảm tối ưu khi độ dài mỗi cạnh không nhỏ hơn khoảng cách thẳng giữa hai đầu cạnh.
 \end{luuy}

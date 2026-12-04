@@ -157,7 +157,7 @@ TEST_CASE("task1_test_005")
 
 TEST_CASE("task1_test_006")
 {
-    // Ma tran co huong (khong doi xung); degree = so canh di ra (theo LMS)
+    // Ma tran co huong (khong doi xung): degree(v) = so canh ra o hang v
     double weightMatrix[100][100] = {
         {0, 1, 2, 0, 0}, // 0
         {0, 0, 0, 0, 4}, // 1

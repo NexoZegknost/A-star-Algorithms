@@ -4,71 +4,74 @@
 \chapter{Giới thiệu}
 \label{chap:gioi-thieu}
 
-\section{Bối cảnh và yêu cầu}
-\label{sec:boi-canh}
+\section{Thuật toán A*}
+\label{sec:astar}
 
-Bài toán tìm đường đi có chi phí nhỏ nhất giữa hai đỉnh của một đồ thị có trọng số xuất hiện
-trong định tuyến mạng, điều hướng robot, trò chơi điện tử và thiết kế vi mạch. Thuật toán
-\thuatngu{A*}[A-star] \cite{hart1968} kết hợp chi phí thực đã đi $g(n)$ với ước lượng chi phí
-còn lại $h(n)$ để định hướng tìm kiếm về phía đích, nhờ đó thường mở rộng ít đỉnh hơn hẳn
-thuật toán Dijkstra \cite{dijkstra1959} mà vẫn giữ được tính tối ưu khi heuristic chấp nhận được.
+Cho đồ thị có hướng $G = (V, E)$ với chi phí cung $c(u, v) \ge 0$, đỉnh xuất phát $s$ và đỉnh
+đích $t$. Thuật toán A* \cite{hart1968} giữ một tập biên \OPEN{} gồm các đỉnh đã sinh nhưng chưa
+mở rộng. Ở mỗi bước, thuật toán lấy ra đỉnh có
+\begin{equation}
+  \NoiBat{f(n) = g(n) + h(n)}
+  \label{eq:f}
+\end{equation}
+nhỏ nhất. Ở đây $g(n)$ là chi phí tốt nhất đã biết từ $s$ tới $n$, còn $h(n)$ là ước lượng chi phí
+từ $n$ tới đích. Gọi $h^\ast(n)$ là chi phí thật nhỏ nhất từ $n$ tới đích. Heuristic $h$ được gọi
+là chấp nhận được nếu $h(n) \le h^\ast(n)$ với mọi $n$, và nhất quán nếu $h(t) = 0$ và
+$h(u) \le c(u, v) + h(v)$ với mọi cung $(u, v)$ \cite{russell2021}.
 
-Đề bài \cite{de2026} yêu cầu cài đặt A* bằng \Cpp{} cho năm bài toán, chỉ dùng các thư viện
-\ma{<iostream>}, \ma{<fstream>}, \ma{<string>}, \ma{<cmath>}, \ma{<vector>} và
-\ma{<algorithm>} của môi trường CodeRunner. Mỗi hàm trả về con trỏ tới đầu một danh sách liên
-kết \ma{PathNode} chứa tên nút cùng các giá trị $f(n)$, $g(n)$, $h(n)$ theo thứ tự từ điểm
-xuất phát tới đích.
+\begin{dinhly}[Tính tối ưu của A*]
+  \label{dl:toi-uu}
+  (i) Heuristic nhất quán thì chấp nhận được. (ii) Nếu $h$ chấp nhận được, A* có mở lại đỉnh sẽ trả
+  về đường đi tối ưu. (iii) Nếu $h$ nhất quán, giá trị $f$ của các đỉnh lần lượt được mở rộng không
+  giảm và mỗi đỉnh chỉ cần mở rộng một lần. Khi $h \equiv 0$, A* chính là thuật toán Dijkstra
+  \cite{dijkstra1959}.
+\end{dinhly}
 
-\begin{bangbieu}{Năm bài toán và hàm tương ứng}{tab:tong-quan}{C{1cm} L{5.2cm} Y}
-  \hangtieude \thead{Task} & \thead{Bài toán} & \thead{Hàm} \\
+Khi các đỉnh có tọa độ, đặt $\Delta = (\Delta_1, \dots, \Delta_d)$ với $d \in \{2, 3\}$ là hiệu
+tọa độ giữa đỉnh đang xét và đích. Ba heuristic dùng trong bài là khoảng cách Manhattan, Euclid và
+Chebyshev:
+\begin{equation}
+  h_{M} = \sum_{i} \abs{\Delta_i}, \qquad
+  h_{E} = \sqrt{\textstyle\sum_{i} \Delta_i^2}, \qquad
+  h_{C} = \max_{i} \abs{\Delta_i}.
+  \label{eq:metric}
+\end{equation}
+
+\begin{dinhly}[Quan hệ giữa ba metric]
+  \label{dl:metric}
+  Với mọi $\Delta \in \R^d$ ta có $h_C \le h_E \le h_M \le d \cdot h_C$. Nếu chi phí mỗi cung không
+  nhỏ hơn một metric giữa hai đầu cung thì metric đó, cùng mọi metric nhỏ hơn nó, là heuristic nhất
+  quán. Metric lớn hơn có thể vượt chi phí thật, khi đó A* có thể trả về đường không tối ưu.
+\end{dinhly}
+
+\section{Lõi tìm kiếm chung}
+\label{sec:loi}
+
+Năm hàm đều dựng một đồ thị tường minh (danh sách kề và mảng $h$) rồi gọi chung hàm
+\ma{astar::search}, nên phần riêng của mỗi task chỉ nằm ở bước dựng đồ thị. CodeRunner chỉ cho dùng
+\ma{<iostream>}, \ma{<fstream>}, \ma{<string>}, \ma{<cmath>}, \ma{<vector>} và \ma{<algorithm>}, vì
+vậy \OPEN{} được cài bằng đống nhị phân trên \ma{std::vector} với
+\ma{std::push_heap}/\ma{std::pop_heap}. Bản ghi cũ trong đống được bỏ qua khi lấy ra (xóa lười), và
+đỉnh đã mở rộng thì không mở lại. Khi hai đỉnh có $f$ bằng nhau (sai số $10^{-9}$), đỉnh có chỉ số
+nhỏ hơn được lấy trước; nếu vẫn hòa, như hai trạng thái của cùng một ô ở Task~5, phần tử vào sau
+được lấy trước. Độ phức tạp là $O\big((|V| + |E|)\log |V|\big)$ \cite{cormen2022}.
+
+Mỗi hàm trả về danh sách liên kết \ma{PathNode} theo thứ tự từ điểm xuất phát tới đích. Một nút gồm
+\ma{name}, \ma{f}, \ma{g}, \ma{h}, \ma{next} và \ma{pSafe} (mặc định $1{,}0$, chỉ Task~3 dùng).
+Chương trình qua đủ 83 ca kiểm thử trong bộ khung của môn học.
+
+\section{Các task và hàm cài đặt}
+\label{sec:nam-bai-toan}
+
+\begin{bangbieu}{Tên task theo đề và hàm tương ứng trong \ma{Algo.cpp}}{tab:tong-quan}{C{1.4cm} Z C{5cm}}
+  \hangtieude \thead{Task} & \thead{Tên theo đề} & \thead{Hàm} \\
   \midrule
-  1 & Định tuyến mạng mesh có phạt tắc nghẽn & \ma{findMeshPath} \\
-  2 & Dẫn đường AUV trong không gian 3D       & \ma{findAUVPath} \\
-  3 & Tìm đường dưới rủi ro xác suất          & \ma{findProbabilisticPath} \\
-  4 & Nhân vật game trên bản đồ nhiều địa hình & \ma{findGamePath} \\
-  5 & Đi dây PCB có phạt bẻ góc               & \ma{findPCBPath} \\
+  1 & Mesh Network Packet Routing with Congestion Penalty & \ma{findMeshPath} \\
+  2 & AUV Submarine Navigation in 3D Space & \ma{findAUVPath} \\
+  3 & Probabilistic Pathfinding under Hazard Risk & \ma{findProbabilisticPath} \\
+  4 & Game Character Navigation with Multi-Terrain Obstacles & \ma{findGamePath} \\
+  5 & VLSI PCB Wire Routing with Bending Penalty & \ma{findPCBPath} \\
 \end{bangbieu}
 
-\section{Mục tiêu}
-\label{sec:muc-tieu}
-
-\begin{itemize}
-  \item Mô hình hóa từng bài toán thành đồ thị có hướng có trọng số không âm và chứng minh
-        các tính chất cần thiết của hàm chi phí và heuristic.
-  \item Xây dựng \nhanmanh{một lõi A* dùng chung} cho cả năm bài, tuân thủ ràng buộc thư viện.
-  \item Đáp ứng các yêu cầu báo cáo riêng của từng task: vết thực thi bằng tay, so sánh
-        heuristic, phân tích tham số $\lambda$ và mô tả biến đổi lưới sang đồ thị.
-  \item Vượt qua toàn bộ bộ kiểm thử của khung bài tập và giải thích các trường hợp heuristic
-        làm A* trả về đường không tối ưu.
-\end{itemize}
-
-\section{Tổ chức mã nguồn}
-\label{sec:to-chuc}
-
-Mã nguồn được xây dựng trên \nhanmanh{bộ khung của môn học}: \ma{src/PathNode.h},
-\ma{src/PathNode.cpp} (có sẵn \ma{printPath}, \ma{freePath} và trường \ma{pSafe}), bộ kiểm thử
-doctest cùng dữ liệu đầu vào trong \ma{tests/}, cấu hình Dev Container và VS Code. Kho mã được quản
-lý bằng Git, chia thư mục theo vai trò:
-
-\begin{khungbash}[Cấu trúc kho mã A-star-Algorithms]
-src/       PathNode.h  PathNode.cpp (của khung)  Algo.h  Algo.cpp
-tests/     bộ kiểm thử doctest của khung (83 ca) + dữ liệu input/
-demo/      main.cpp: chương trình minh họa (nộp dưới tên main.cpp)
-submission/coderunner/  bài dán vào CodeRunner, mỗi task một tệp
-tools/     report_data.cpp: sinh vết thực thi và số liệu cho báo cáo
-docs/      DESIGN.md  sample_output.txt  report_data.txt
-report/    mã nguồn LaTeX của báo cáo này
-scripts/   check_headers.sh  check_submission.sh  package.sh
-\end{khungbash}
-
-Các tệp trong \ma{src/} cùng \ma{demo/main.cpp} là các tệp nộp bài. Lệnh của khung
-\ma{g++ -o main_debug src/*.cpp tests/*.cpp -I . -std=c++11} biên dịch toàn bộ kiểm thử;
-\ma{make test} làm việc này kèm bước kiểm tra danh sách thư viện được phép. Mọi bảng số và vết thực thi trong báo cáo được sinh bởi
-\ma{make report-data}, do đó có thể tái lập chính xác (\PhuLuc{app:huong-dan}).
-
-\section{Bố cục báo cáo}
-\label{sec:bo-cuc}
-
-\Chuong{chap:co-so} trình bày cơ sở lý thuyết và thiết kế lõi A* dùng chung. Các chương
-\ref{chap:task1}--\ref{chap:task5} lần lượt giải quyết năm task, mỗi chương gồm mô hình
-hóa, cài đặt và phần trả lời yêu cầu báo cáo của task đó. \Chuong{chap:ket-luan} tổng kết.
+Task~1 đến Task~5 được trình bày lần lượt ở Chương~2 đến Chương~6. Mỗi chương nêu cách đưa bài toán
+về đồ thị, trích đoạn mã chính, rồi trả lời yêu cầu báo cáo mà đề \cite{de2026} đặt ra cho task đó.

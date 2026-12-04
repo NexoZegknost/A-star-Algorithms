@@ -1,15 +1,17 @@
 % ==============================================================================
 % CHƯƠNG 6: TASK 4 — NHÂN VẬT GAME TRÊN BẢN ĐỒ NHIỀU ĐỊA HÌNH
 % ==============================================================================
-\chapter{Task 4: Di chuyển nhân vật game trên bản đồ nhiều địa hình}
+\chapter{Game Character Navigation with Multi-Terrain Obstacles}
 \label{chap:task4}
 
-\section{Mô hình hóa}
+\YeuCauBaoCao{Chạy tay từng bước trên một lưới nhỏ, thể hiện việc chọn hướng mở rộng, kiểm tra luật cắt góc và cập nhật chi phí.}
+
+\section{Mô hình lưới}
 \label{sec:t4-mo-hinh}
 
-Bản đồ là lưới $m \times n$, ô $(x, y)$ ứng với \ma{mapGrid[x][y]}, trong đó $x$ là chỉ số hàng
-(tăng xuống dưới) và $y$ là chỉ số cột (tăng sang phải). Mỗi ô là một đỉnh, đánh số
-$\text{id}(x, y) = x \cdot n + y$. Nhân vật đi theo 8 hướng, xét theo thứ tự cố định:
+Bản đồ là lưới $m \times n$, ô $(x, y)$ ứng với \ma{mapGrid[x][y]}; $x$ là chỉ số hàng (tăng
+xuống dưới), $y$ là chỉ số cột (tăng sang phải). Mỗi ô là một đỉnh với số hiệu
+$\text{id}(x, y) = x \cdot n + y$. Nhân vật đi được 8 hướng, xét theo thứ tự cố định:
 
 \begin{bangbieu}{Tám hướng di chuyển và độ dời $(\Delta x, \Delta y)$}{tab:t4-huong}{Z Z Z Z}
   \hangtieude \thead{Up} & \thead{Down} & \thead{Left} & \thead{Right} \\
@@ -21,20 +23,20 @@ $\text{id}(x, y) = x \cdot n + y$. Nhân vật đi theo 8 hướng, xét theo th
   $(-1, -1)$ & $(-1, +1)$ & $(+1, -1)$ & $(+1, +1)$ \\
 \end{bangbieu}
 
-Có cung $(x, y) \to (x', y')$ khi và chỉ khi cả ba điều kiện sau thỏa:
+Có cung $(x, y) \to (x', y')$ khi thỏa cả ba điều kiện:
 \begin{enumerate}
   \item ô đích nằm trong lưới và không phải vật cản ($\ne 1$);
-  \item nếu là bước chéo $(\pm 1, \pm 1)$: \nhanmanh{luật cắt góc}, hai ô kề cạnh
+  \item nếu là bước chéo $(\pm 1, \pm 1)$ thì phải thỏa luật cắt góc: hai ô kề cạnh
         $(x + \Delta x,\ y)$ và $(x,\ y + \Delta y)$ đều không phải vật cản;
   \item ô xuất phát không phải vật cản.
 \end{enumerate}
-Chi phí phụ thuộc địa hình của ô \emph{được đi vào} và hướng đi:
+Chi phí phụ thuộc vào địa hình của ô được đi vào và vào hướng đi:
 \begin{equation}
   c(u, v) = \text{base}(v) \times \begin{cases} 1{,}5 & \text{nếu bước chéo} \\ 1 & \text{nếu bước thẳng} \end{cases},
   \qquad \text{base}(v) = \begin{cases} 1{,}0 & \text{ô phẳng } (0) \\ 2{,}0 & \text{đầm lầy } (2) \end{cases}
   \label{eq:t4-cost}
 \end{equation}
-Heuristic: Manhattan $\abs{x - x_g} + \abs{y - y_g}$ (\ma{mode} $1$) hoặc Chebyshev
+Heuristic là Manhattan $\abs{x - x_g} + \abs{y - y_g}$ (\ma{mode} $1$) hoặc Chebyshev
 $\max(\abs{x - x_g}, \abs{y - y_g})$ (\ma{mode} $2$).
 
 \begin{khungma}{Algo.cpp (trích findGamePath)}{C++}
@@ -49,12 +51,11 @@ for (int i = 0; i < 8; ++i) {
 }
 \end{khungma}
 
-Theo bộ khung, danh sách kết quả \emph{không} chứa ô xuất phát: nút đầu tiên là bước đi thứ nhất,
-mỗi nút mang nhãn của hướng đã dùng để đi vào ô đó (suy ra từ hiệu tọa độ giữa hai ô liên tiếp)
-cùng $f, g, h$ tại ô đó. Vì thế khi điểm đầu trùng đích, không có bước nào và hàm trả về
-\ma{nullptr} (\ma{task4_test_008}).
+Theo bộ khung, danh sách kết quả không có ô xuất phát. Nút đầu tiên là bước đi thứ nhất; tên mỗi
+nút là hướng đã đi để vào ô đó (lấy từ hiệu tọa độ của hai ô liên tiếp), kèm $f, g, h$ tại ô đó.
+Khi điểm đầu trùng đích thì không có bước nào, và hàm trả về \ma{nullptr} (\ma{task4_test_008}).
 
-\section{Tính chấp nhận được của hai heuristic}
+\section{Tính nhất quán của heuristic}
 \label{sec:t4-h}
 
 \begin{dinhly}
@@ -62,17 +63,17 @@ cùng $f, g, h$ tại ô đó. Vì thế khi điểm đầu trùng đích, khôn
 \end{dinhly}
 
 \begin{loigiai}
-  Mỗi bước (thẳng hay chéo) làm $\max(\abs{\Delta x}, \abs{\Delta y})$ tới đích giảm tối đa 1,
-  trong khi chi phí mỗi bước ít nhất là $1$. Vậy $h_C(u) \le 1 + h_C(v) \le c(u, v) + h_C(v)$.
+  Mỗi bước, dù thẳng hay chéo, làm $\max(\abs{\Delta x}, \abs{\Delta y})$ tới đích giảm nhiều nhất
+  1, còn chi phí mỗi bước ít nhất là $1$. Vậy $h_C(u) \le 1 + h_C(v) \le c(u, v) + h_C(v)$.
   Với Manhattan, một bước chéo trên ô phẳng làm $h_M$ giảm $2$ nhưng chỉ tốn $1{,}5$, vi phạm
   $h_M(u) \le c(u, v) + h_M(v)$; trên lưới trống $k \times k$, $h_M = 2(k - 1)$ trong khi
   $h^\ast = 1{,}5(k - 1)$.
 \end{loigiai}
 
-\section{Vết thực thi từng bước}
+\section{Ví dụ lưới $4 \times 4$}
 \label{sec:t4-vet}
 
-Xét lưới $4 \times 4$ ở \Hinh{fig:t4-luoi}, xuất phát $(0, 0)$, đích $(3, 3)$, \ma{mode} $= 2$
+Lưới mẫu $4 \times 4$ ở \Hinh{fig:t4-luoi}, xuất phát $(0, 0)$, đích $(3, 3)$, \ma{mode} $= 2$
 (Chebyshev).
 
 \begin{figure}[H]
@@ -99,20 +100,21 @@ Xét lưới $4 \times 4$ ở \Hinh{fig:t4-luoi}, xuất phát $(0, 0)$, đích 
   \label{fig:t4-luoi}
 \end{figure}
 
-\Bang{tab:t4-vet} ghi lại từng lần mở rộng: các hướng ra ngoài lưới được lược bỏ, \sai{} là bước bị
-loại (kèm lý do), \dung{} là bước làm giảm $g$ của ô đích và được đưa vào \OPEN.
+\Bang{tab:t4-vet} ghi từng lần mở rộng. Bảng không ghi các hướng ra ngoài lưới; \sai{} đánh dấu
+bước bị loại kèm lý do, \dung{} đánh dấu bước làm giảm $g$ của ô tới và được đưa vào \OPEN.
 
-\begin{longtable}{C{0.8cm} C{2.4cm} L{10.6cm}}
+{\small\renewcommand{\arraystretch}{1.3}\makeatletter\@bangcanhgiua\makeatother
+\begin{longtable}{>{\centering\arraybackslash}m{0.9cm} >{\centering\arraybackslash}m{2.6cm} >{\raggedright\arraybackslash}m{11cm}}
   \caption{Vết A* Task 4 (Chebyshev): kiểm tra hướng, luật cắt góc và cập nhật chi phí}\label{tab:t4-vet}\\
-  \toprule
+  \dauBang
   \hangtieude \thead{Vòng} & \thead{Mở rộng\\$(g; h; f)$} & \thead{Xét các hướng} \\
   \midrule
   \endfirsthead
-  \toprule
+  \dauBang
   \hangtieude \thead{Vòng} & \thead{Mở rộng\\$(g; h; f)$} & \thead{Xét các hướng} \\
   \midrule
   \endhead
-  \bottomrule
+  \cuoiBang
   \endfoot
   1 & \makecell{$(0,0)$\\$(0;\ 3;\ 3)$} &
     Down $(1,0)$: phẳng, $g = 1$, $f = 4$ \dung.\ \ Right $(0,1)$: $g = 1$, $f = 4$ \dung.\ \
@@ -131,7 +133,7 @@ loại (kèm lý do), \dung{} là bước làm giảm $g$ của ô đích và đ
     Hòa $f = 5$ với $(2,0)$, chỉ số $2 < 8$.
     Down $(1,2)$: đầm lầy, $g = 2 + 2 = 4$, $f = 6$ \dung.\ \ Left: đã đóng \sai.\ \ Right $(0,3)$: $g = 3$, $f = 6$ \dung.\ \
     Down-Left $(1,1)$: vật cản \sai.\ \
-    Down-Right $(1,3)$: ô kề $(1,2)$ là đầm lầy (không phải vật cản) và $(0,3)$ phẳng nên \nhanmanh{hợp lệ};
+    Down-Right $(1,3)$: ô kề $(1,2)$ là đầm lầy (không phải vật cản) và $(0,3)$ phẳng nên hợp lệ;
     chi phí $1{,}0 \times 1{,}5$, $g = 3{,}5$, $f = 5{,}5$ \dung. \\
   \midrule
   5 & \makecell{$(2,0)$\\$(2;\ 3;\ 5)$} &
@@ -148,23 +150,24 @@ loại (kèm lý do), \dung{} là bước làm giảm $g$ của ô đích và đ
     Up-Left $(1,2)$: hợp lệ nhưng $4{,}5 + 2 \times 1{,}5 = 7{,}5 \ge 4$ \sai.\ \
     Down-Left $(3,2)$: hợp lệ, $g = 6$, $f = 7$ \dung. \\
   \midrule
-  8 & \makecell{$(3,3)$\\$(5{,}5;\ 0;\ 5{,}5)$} & Đích được lấy ra, dừng sau 8 lần mở rộng. \\
+  8 & \makecell{$(3,3)$\\$(5{,}5;\ 0;\ 5{,}5)$} & Lấy ra đích, dừng sau 8 lần mở rộng. \\
 \end{longtable}
+}
 
-\begin{ketqua}[Kết quả Task 4 (Chebyshev)]
+\begin{ketqua}[Đường tìm được có chi phí 5,5]
   Danh sách \ma{Right, Right, Down-Right, Down, Down} với $g = 1 + 1 + 1{,}5 + 1 + 1 = 5{,}5$.
-  Bước chéo duy nhất đi \emph{cạnh} ô đầm lầy $(1,2)$ chứ không đi vào nó, nên vẫn tính giá ô phẳng.
+  Bước chéo duy nhất đi sát ô đầm lầy $(1,2)$ nhưng vào ô phẳng $(1,3)$, nên tính giá ô phẳng.
 \end{ketqua}
 
-Với \ma{mode} $= 1$, Manhattan cho $h(0,0) = 6 > h^\ast = 5{,}5$ nên không chấp nhận được, nhưng trên
-lưới nhỏ này vẫn tìm ra cùng đường đi và chỉ cần 6 lần mở rộng thay vì 8, vì heuristic lớn hơn đẩy
-các ô xa đích ($(1,0)$, $(2,0)$) xuống cuối hàng đợi. Cái giá của việc đánh giá quá chỉ lộ ra trên
-bản đồ lớn hơn ở mục sau.
+Với \ma{mode} $= 1$, Manhattan cho $h(0,0) = 6 > h^\ast = 5{,}5$ nên không chấp nhận được. Trên lưới
+nhỏ này nó vẫn ra cùng đường đi, và chỉ cần 6 lần mở rộng thay vì 8, vì heuristic lớn hơn đẩy các ô
+xa đích như $(1,0)$, $(2,0)$ xuống cuối hàng đợi. Sai lệch chi phí chỉ xuất hiện trên các bản đồ lớn
+hơn ở mục sau.
 
-\section{So sánh heuristic trên bản đồ ngẫu nhiên}
+\section{Bản đồ lớn}
 \label{sec:t4-so-sanh}
 
-Bản đồ vuông, 20\% vật cản, 15\% đầm lầy, đi từ góc trên trái tới góc dưới phải.
+Bản đồ vuông có 20\% ô vật cản và 15\% ô đầm lầy; đường đi từ góc trên trái tới góc dưới phải.
 
 \begin{bangbieu}{Manhattan và Chebyshev trên bản đồ ngẫu nhiên (chi phí / số ô mở rộng / số bước)}{tab:t4-so-sanh}{C{2.6cm} Z Z}
   \hangtieude \thead{Kích thước} & \thead{Manhattan} & \thead{Chebyshev (tối ưu)} \\
@@ -175,7 +178,7 @@ Bản đồ vuông, 20\% vật cản, 15\% đầm lầy, đi từ góc trên tr�
 \end{bangbieu}
 \nguonbang{\ma{make report-data}, hạt giống 7. Chebyshev nhất quán nên chi phí của nó là tối ưu.}
 
-Chebyshev luôn tối ưu nhưng mở rộng nhiều gấp 3,1 tới 4,5 lần do quá ``lạc quan'' (bỏ qua việc bước
-chéo đắt $1{,}5$ và đầm lầy đắt gấp đôi). Manhattan nhanh hơn rõ rệt và lệch chi phí tối đa
-khoảng $2{,}9\%$ ở các ví dụ trên. Lựa chọn phụ thuộc yêu cầu: trò chơi thời gian thực có thể chấp
-nhận Manhattan, còn khi cần đường ngắn nhất phải dùng Chebyshev.
+Chebyshev luôn cho chi phí tối ưu nhưng mở rộng nhiều hơn Manhattan từ 3,1 đến 4,5 lần, vì nó bỏ
+qua việc bước chéo tốn $1{,}5$ và đầm lầy tốn gấp đôi. Manhattan mở rộng ít hơn nhiều, chi phí lệch
+nhiều nhất khoảng $2{,}9\%$ trên các bản đồ này. Trò chơi thời gian thực có thể dùng Manhattan; khi
+cần đường ngắn nhất thì dùng Chebyshev.

@@ -50,26 +50,50 @@
 % 2.1 Hộp thông báo  — \begin{ghichu}[Tiêu đề tùy chọn] ... \end{ghichu}
 \newtcolorbox{ghichu}[1][Ghi chú]{hopvach=xanhduong,
   title={\bieutuong{xanhduong}{i}\hspace{5pt}#1}}
-\newtcolorbox{luuy}[1][Lưu ý]{hopvach=cam,
+\tcbset{hopnhan/.style={enhanced, breakable, colback=white, colframe=#1,
+    boxrule=0pt, leftrule=2pt, arc=0pt, outer arc=0pt,
+    left=10pt, right=6pt, top=3pt, bottom=3pt, before skip=10pt, after skip=10pt}}
+\newtcolorbox{luuycu}[1][Lưu ý]{hopvach=cam,
   title={\bieutuong{cam}{!}\hspace{5pt}#1}}
-\newtcolorbox{canhbao}[1][Cảnh báo]{hopvach=do,
+\newtcolorbox{canhbaocu}[1][Cảnh báo]{hopvach=do,
   title={\bieutuong{do}{\ding{55}}\hspace{5pt}#1}}
 \newtcolorbox{goiy}[1][Gợi ý]{hopvach=xanhla,
   title={\bieutuong{xanhla}{\ding{51}}\hspace{5pt}#1}}
 
 % 2.2 Hộp kết quả / kết luận nổi bật
-\newtcolorbox{ketqua}[1][Kết quả chính]{hopdac=xanhla, colback=xanhlanhat, title={#1}}
+\newtcolorbox{ketqua}[1][Kết quả]{hopnhan=bkxanh,
+  before upper={\textcolor{bkxanh}{\bfseries #1.}\ }}
+\newtcolorbox{canhbao}[1][Chú ý]{hopnhan=do!70!black,
+  before upper={\textcolor{do!70!black}{\bfseries #1.}\ }}
+\newtcolorbox{luuy}[1][Lưu ý]{hopnhan=bkxam,
+  before upper={\textcolor{bkxam}{\bfseries #1.}\ }}
 
-% 2.3 Hộp đánh số theo chương: Định nghĩa 2.1, Định lý 2.1, Ví dụ 2.1
-%     \begin{dinhnghia}[Tên tùy chọn] ... \label{dn:x} \end{dinhnghia}
-\newtcolorbox[auto counter, number within=chapter]{dinhnghia}[1][]{hopdac=bkxanh,
-  colback=bkxanhnen,
-  title={Định nghĩa~\thetcbcounter\ifstrempty{#1}{}{:~#1}}}
-\newtcolorbox[auto counter, number within=chapter]{dinhly}[1][]{hopdac=tim,
-  colback=timnhat,
-  title={Định lý~\thetcbcounter\ifstrempty{#1}{}{:~#1}}}
-\newtcolorbox[auto counter, number within=chapter]{vidu}[1][]{hopvach=ngoc,
-  title={Ví dụ~\thetcbcounter\ifstrempty{#1}{}{:~#1}}}
+% 2.3 Hộp đánh số theo chương (vạch trái + tiêu đề nằm trong hộp)
+\tcbset{hopdinhly/.style={enhanced, breakable, colback=#1!5!white, colframe=#1,
+    boxrule=0pt, leftrule=2.6pt, arc=0pt, outer arc=0pt,
+    left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=10pt, after skip=10pt,
+    coltitle=#1, detach title, before upper={{\bfseries\tcbtitle.}\ }}}
+\newtcolorbox[auto counter, number within=chapter]{dinhnghia}[1][]{hopdinhly=bkxanh,
+  title={Định nghĩa~\thetcbcounter\ifstrempty{#1}{}{ (#1)}}}
+\newtcolorbox{dinhly}[1][]{enhanced, breakable, colback=bkxanh!5!white, colframe=bkxanh,
+  boxrule=0pt, leftrule=2.6pt, arc=0pt, outer arc=0pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt, before skip=10pt, after skip=10pt,
+  fontupper=\itshape,
+  before upper={\ifstrempty{#1}{}{\textcolor{bkxanh}{\upshape\bfseries #1.}\ }}}
+\newtcolorbox[auto counter, number within=chapter]{vidu}[1][]{hopdinhly=ngoc,
+  title={Ví dụ~\thetcbcounter\ifstrempty{#1}{}{ (#1)}}}
+
+% 2.3b Yêu cầu báo cáo của đề, đặt ngay dưới tiêu đề chương:
+%      \YeuCauBaoCao{nội dung yêu cầu}{nơi trả lời}
+\newcommand{\YeuCauBaoCao}[1]{%
+  \begin{tcolorbox}[enhanced, breakable, colback=bkxanhnen, colframe=bkxanh!30,
+      boxrule=0.5pt, arc=1.2mm, left=12pt, right=12pt, top=10pt, bottom=7pt,
+      before skip=4pt, after skip=14pt,
+      overlay={\node[anchor=west, fill=bkxanh, text=white, inner xsep=7pt, inner ysep=3pt,
+               rounded corners=1mm, font=\small\bfseries]
+               at ([xshift=10pt]frame.north west) {Yêu cầu};}]
+    \setstretch{1.15}#1
+  \end{tcolorbox}}
 
 % 2.4 Khung chữ tự chọn màu: \begin{khungchu}[màu]{Tiêu đề}  hoặc  [màu] không tiêu đề
 \NewTColorBox{khungchu}{O{bkxanh} o}{hopdac=#1, colback=#1nhat,
@@ -80,14 +104,12 @@
   frame hidden, borderline={0.8pt}{0pt}{#1, dashed}, arc=1.5mm,
   left=9pt, right=9pt, top=6pt, bottom=6pt}
 
-% 2.5b Lời giải (khung trắng xám, chữ xanh dương):  \begin{loigiai}[Tiêu đề] ... \end{loigiai}
-\newtcolorbox{loigiai}[1][Lời giải]{enhanced, breakable,
-  colback=xam!4, colframe=xam!35, boxrule=0.6pt, arc=1.5mm,
-  colupper=xanhduongdam, left=10pt, right=10pt, top=6pt, bottom=6pt,
-  before skip=8pt, after skip=8pt,
-  colbacktitle=xam!12, coltitle=xanhduongdam, fonttitle=\bfseries, titlerule=0.4pt,
-  title={\ding{46}\hspace{5pt}#1},
-  after upper={\par\nobreak\hfill\textcolor{xam!70}{$\blacksquare$}}}
+% 2.5b Chứng minh / lời giải: vạch xám mảnh bên trái, kết thúc bằng ô vuông
+\newtcolorbox{loigiai}[1][Chứng minh]{enhanced, breakable, colback=white, colframe=xam!45,
+  boxrule=0pt, leftrule=1.2pt, arc=0pt, outer arc=0pt,
+  left=10pt, right=4pt, top=2pt, bottom=2pt, before skip=6pt, after skip=10pt,
+  detach title, before upper={\textit{\textbf{#1.}}\ },
+  after upper={\par\nobreak\hfill\textcolor{xam!70}{$\square$}}}
 
 % 2.6 Trích dẫn: \begin{trichdan}{Tác giả, năm} ... \end{trichdan}
 \newtcolorbox{trichdan}[1]{enhanced, breakable, colback=xamnhat, frame hidden,
@@ -125,14 +147,16 @@
 % ==============================================================================
 % 3. CÔNG THỨC
 % ==============================================================================
-% 3.1 Khung công thức có tiêu đề: \begin{khungcongthuc}[Tiêu đề] \begin{equation}...\end{equation} \end{khungcongthuc}
-\NewTColorBox{khungcongthuc}{o}{enhanced, colback=vangnhat!60!white,
-  colframe=cam, boxrule=0.6pt, arc=1.5mm, left=6pt, right=6pt, top=2pt, bottom=4pt,
-  before skip=8pt, after skip=8pt,
-  IfValueT={#1}{title={#1}, colbacktitle=cam, coltitle=white, fonttitle=\bfseries\small}}
+% 3.1 Khung công thức có tiêu đề: nền xanh rất nhạt, nhãn tiêu đề nằm trên viền
+\NewTColorBox{khungcongthuc}{o}{enhanced, colback=white, colframe=bkxanh!45,
+  boxrule=0.5pt, arc=1.2mm, left=8pt, right=8pt, IfValueTF={#1}{top=9pt}{top=2pt}, bottom=3pt,
+  before skip=12pt, after skip=10pt,
+  IfValueT={#1}{overlay={\node[anchor=west, fill=white, draw=bkxanh!45, line width=0.5pt,
+     rounded corners=1mm, inner xsep=6pt, inner ysep=2.5pt,
+     font=\footnotesize\bfseries\color{bkxanh}] at ([xshift=10pt]frame.north west) {#1};}}}
 % 3.2 Đóng khung một công thức ngay trong equation:  \begin{equation} \NoiBat{E=mc^2} \end{equation}
-\tcbset{highlight math style={enhanced, colback=vangnhat, colframe=cam,
-  boxrule=0.6pt, arc=1mm, left=4pt, right=4pt, top=3pt, bottom=3pt}}
+\tcbset{highlight math style={enhanced, colback=white, colframe=bkxanh!55,
+  boxrule=0.5pt, arc=1mm, left=6pt, right=6pt, top=3pt, bottom=3pt}}
 \newcommand{\NoiBat}[1]{\tcbhighmath{#1}}
 % 3.3 Ký hiệu thường dùng
 \newcommand{\R}{\mathbb{R}}
@@ -152,7 +176,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{Z}{>{\centering\arraybackslash}X}
 % Hàng tiêu đề: \hangtieude \thead{Cột 1} & \thead{Cột 2} \\
-\renewcommand{\theadfont}{\bfseries\color{white}}
+\renewcommand{\theadfont}{\bfseries\small\color{white}}
 \renewcommand{\theadalign}{cc}
 \newcommand{\hangtieude}{\rowcolor{bkxanh}}
 % \thead dựng một bảng con bên trong ô; khi bảng ngoài dùng \rowcolors (bangsoc,
@@ -169,16 +193,28 @@
 \newcommand{\otot}{\cellcolor{xanhlanhat}}
 \newcommand{\oxau}{\cellcolor{donhat}}
 \newcommand{\onoibat}{\cellcolor{vangnhat}}
+% Bảng: canh giữa cả bảng và nội dung (ngang + dọc), kẻ đầu/cuối đậm màu chủ đạo
+\newcommand{\@bangcanhgiua}{%
+  \renewcommand{\tabularxcolumn}[1]{m{##1}}%
+  \newcolumntype{C}[1]{>{\centering\arraybackslash}m{##1}}%
+  \newcolumntype{L}[1]{>{\centering\arraybackslash}m{##1}}%
+  \newcolumntype{R}[1]{>{\centering\arraybackslash}m{##1}}%
+  \newcolumntype{Y}{>{\centering\arraybackslash}X}%
+  \newcolumntype{Z}{>{\centering\arraybackslash}X}%
+  \renewcommand{\arraystretch}{1.35}\small
+  \renewcommand{\thead}[2][]{{\bfseries\color{white}\renewcommand{\arraystretch}{1.05}\begin{tabular}{@{}c@{}}\rule{0pt}{2.4ex}##2\end{tabular}}}}
+\newcommand{\dauBang}{\arrayrulecolor{bkxanh}\specialrule{1.1pt}{0pt}{0pt}\arrayrulecolor{bkxam!40}}
+\newcommand{\cuoiBang}{\arrayrulecolor{bkxanh}\specialrule{1.1pt}{0pt}{0pt}\arrayrulecolor{black}}
 % Bảng nhanh:  \begin{bangbieu}{Chú thích}{tab:nhan}{C{1cm} Y Y} ... \end{bangbieu}
 \newenvironment{bangbieu}[3]
-  {\table[H]\centering\caption{#1}\label{#2}%
-   \tabularx{\linewidth}{#3}\toprule}
-  {\bottomrule\endtabularx\endtable}
+  {\table[H]\centering\caption{#1}\label{#2}\@bangcanhgiua
+   \tabularx{\linewidth}{#3}\dauBang}
+  {\cuoiBang\endtabularx\endtable}
 % Bảng sọc (hàng chẵn/lẻ xen màu)
 \newenvironment{bangsoc}[3]
-  {\table[H]\centering\caption{#1}\label{#2}%
-   \rowcolors{2}{white}{bkxanhnen}\tabularx{\linewidth}{#3}\toprule}
-  {\bottomrule\endtabularx\endtable}
+  {\table[H]\centering\caption{#1}\label{#2}\@bangcanhgiua
+   \rowcolors{2}{white}{bkxanhnen}\tabularx{\linewidth}{#3}\dauBang}
+  {\cuoiBang\endtabularx\endtable}
 % Ghi chú/nguồn dưới bảng: \nguonbang{Tổng hợp từ [1]}
 \newcommand{\nguonbang}[1]{\par\vspace{-4pt}\noindent{\footnotesize\textit{Nguồn:} #1}\par}
 
@@ -247,9 +283,9 @@
 % 6.1 Khung mã:  \begin{khungma}{tên_tệp.py}{Python}[tùy chọn listings]
 %     #1 tên tệp (góc trái)  #2 ngôn ngữ (badge góc phải, cũng là language của listings)
 \NewTCBListing{khungma}{m m !O{}}{enhanced, breakable, listing only,
-  colback=manen, colframe=bkxam!40, boxrule=0.6pt, arc=2mm,
+  colback=manen, colframe=bkxanh!35, boxrule=0.5pt, arc=1.2mm,
   left=4pt, right=6pt, top=3pt, bottom=3pt, before skip=8pt, after skip=8pt,
-  colbacktitle=bkxam!10, coltitle=bkxanhdam, titlerule=0.5pt, toptitle=2pt, bottomtitle=2pt,
+  colbacktitle=bkxanhnen, coltitle=bkxanh, titlerule=0.5pt, toptitle=3pt, bottomtitle=3pt,
   title={\@icontep\hspace{5pt}\ttfamily\small\bfseries\detokenize{#1}\hfill\@badgema{#2}},
   listing options={style=mauma, frame=none, xleftmargin=18pt, numbersep=9pt,
                    aboveskip=3pt, belowskip=1pt, language={#2}, #3}}

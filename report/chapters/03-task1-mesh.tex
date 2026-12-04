@@ -1,46 +1,45 @@
 % ==============================================================================
 % CHƯƠNG 3: TASK 1 — ĐỊNH TUYẾN MẠNG MESH CÓ PHẠT TẮC NGHẼN
 % ==============================================================================
-\chapter{Task 1: Định tuyến mạng mesh có phạt tắc nghẽn}
+\chapter{Mesh Network Packet Routing with Congestion Penalty}
 \label{chap:task1}
 
-\section{Mô hình hóa}
+\YeuCauBaoCao{Giải thích cách tính bậc của đỉnh từ ma trận trọng số khi sinh đường đi và cách xây dựng $h(n)$; chạy tay thuật toán trên một mạng mẫu.}
+
+\section{Mô hình đồ thị}
 \label{sec:t1-mo-hinh}
 
-Mạng được cho bởi ma trận \ma{weightMatrix[100][100]}; mỗi phần tử $L(u, v) \ge 0$ là độ trễ cơ
-sở của liên kết $u \to v$, phần tử bằng $0$ nghĩa là không có liên kết (theo bản đề cập nhật
-ngày 25/11/2026). Ta dựng đồ thị có hướng
-$G = (V, E)$ với $V = \{0, \dots, 99\}$ và
+Mạng được cho bởi ma trận \ma{weightMatrix[100][100]}. Phần tử $L(u, v) \ge 0$ là độ trễ cơ sở
+của liên kết $u \to v$; theo bản đề ngày 25/11/2026, giá trị $0$ nghĩa là hai nút không nối với
+nhau. Đồ thị có hướng tương ứng là $G = (V, E)$ với $V = \{0, \dots, 99\}$ và
 \[
   E = \{(u, v) : u \ne v,\ L(u, v) > 0\}.
 \]
-Chi phí đi vào $v$ được cộng thêm phạt tắc nghẽn tỉ lệ với bậc của $v$:
+Khi đi vào $v$, chi phí được cộng thêm một khoản phạt tắc nghẽn tỉ lệ với bậc của $v$:
 \begin{equation}
   \NoiBat{c(u, v) = L(u, v) + 0{,}1 \cdot \degr(v)}
   \label{eq:t1-cost}
 \end{equation}
 và $g(n)$ là tổng các $c(u, v)$ dọc đường đi từ nguồn tới $n$.
 
-\section{Tính bậc của đỉnh từ ma trận kề}
+\section{Bậc của đỉnh}
 \label{sec:t1-bac}
 
-Bậc của $v$ là số liên kết đang hoạt động xuất phát từ $v$, tức số phần tử dương trên hàng $v$
-của ma trận:
+Bậc của $v$ được tính là số liên kết đi ra từ $v$, tức số phần tử dương trên hàng $v$ của ma
+trận:
 \begin{equation}
   \degr(v) = \big|\{\, u \in V : u \ne v,\ L(v, u) > 0 \,\}\big|.
   \label{eq:t1-deg}
 \end{equation}
-Với mạng vô hướng (ma trận đối xứng), đại lượng này trùng với bậc thông thường của đồ thị
-\cite{rosen2019}; với ma trận có hướng, đó là bậc ra. Cách đếm này được xác nhận bởi testcase của
-hệ thống chấm CodeRunner: đếm cả cung đi vào cho giá trị $g$ lớn hơn đáp án. Chẳng hạn ở
-\ma{task1_test_006}, nút 2 chỉ có một cung ra $2 \to 3$ nên $\degr(2) = 1$ và
-$c(0, 2) = 2 + 0{,}1 = 2{,}1$. Phần tử đường chéo bị
-bỏ qua để một giá trị $L(v, v) \ne 0$ lỡ có trong dữ liệu không bị đếm như một kết nối.
+Nếu ma trận đối xứng (mạng vô hướng), đây chính là bậc thông thường của đỉnh \cite{rosen2019};
+nếu ma trận không đối xứng thì đây là bậc ra. Testcase trên CodeRunner xác nhận cách đếm này: khi
+đếm thêm cả cung đi vào, giá trị $g$ lớn hơn đáp án. Ví dụ ở \ma{task1_test_006}, nút 2 chỉ có một
+cung ra $2 \to 3$, nên $\degr(2) = 1$ và $c(0, 2) = 2 + 0{,}1 = 2{,}1$. Chương trình bỏ qua phần tử
+trên đường chéo, phòng khi dữ liệu có $L(v, v) \ne 0$.
 
-Thay vì đếm lại $\degr(v)$ mỗi khi nới lỏng một cung, chương trình duyệt ma trận \emph{một lần}
-trước khi tìm kiếm ($O(|V|^2) = 10^4$ phép so sánh), lưu kết quả vào mảng \ma{degree}, rồi dùng
-nó để tính sẵn chi phí \eqref{eq:t1-cost} của mọi cung khi dựng danh sách kề. Trong quá trình A*,
-việc lấy chi phí một cung vì thế chỉ tốn $O(1)$.
+Bậc của mọi nút được đếm một lần trước khi tìm kiếm ($10^4$ phép so sánh) và lưu vào mảng
+\ma{degree}. Khi dựng danh sách kề, chương trình dùng mảng này để tính sẵn chi phí
+\eqref{eq:t1-cost} của từng cung, nên trong lúc chạy A* mỗi lần lấy chi phí cung chỉ tốn $O(1)$.
 
 \begin{khungma}{Algo.cpp (trích findMeshPath)}{C++}
 vector<int> degree(MAX_NODES, 0);
@@ -58,16 +57,16 @@ for (int u = 0; u < MAX_NODES; ++u)
             graph.addEdge(u, v, weightMatrix[u][v] + 0.1 * degree[v]);
 \end{khungma}
 
-\section{Xây dựng heuristic}
+\section{Heuristic}
 \label{sec:t1-h}
 
-Mạng mesh không có tọa độ nên không dùng được metric hình học. Ta xây dựng cận dưới từ hai đại
-lượng tính được trên chính đồ thị:
+Các nút mạng không có tọa độ, nên heuristic phải lấy từ chính đồ thị. Đề yêu cầu $h(n)$ dựa trên
+số cung ít nhất tới đích; chương trình dùng hai đại lượng:
 \begin{itemize}
-  \item $\hops(v)$: số cung ít nhất từ $v$ tới đích, tìm bằng BFS trên đồ thị đảo chiều xuất
-        phát từ đích, $O(|V| + |E|)$;
-  \item $L_{\min} = \min_{(u, v) \in E} L(u, v)$: độ trễ cơ sở nhỏ nhất của toàn mạng, lấy ngay
-        trong vòng duyệt tính bậc.
+  \item $\hops(v)$ là số cung ít nhất từ $v$ tới đích, tính bằng BFS trên đồ thị đảo chiều, bắt
+        đầu từ đích, mất $O(|V| + |E|)$;
+  \item $L_{\min} = \min_{(u, v) \in E} L(u, v)$ là độ trễ cơ sở nhỏ nhất trong mạng, lấy luôn
+        trong vòng lặp đếm bậc.
 \end{itemize}
 \begin{equation}
   \NoiBat{h(v) = \hops(v) \cdot L_{\min}}, \qquad
@@ -76,7 +75,7 @@ lượng tính được trên chính đồ thị:
 \end{equation}
 
 \begin{dinhly}
-  Heuristic \eqref{eq:t1-h} nhất quán, do đó chấp nhận được.
+  Heuristic \eqref{eq:t1-h} nhất quán, và vì vậy chấp nhận được.
 \end{dinhly}
 
 \begin{loigiai}
@@ -86,21 +85,22 @@ lượng tính được trên chính đồ thị:
   \[
     h(u) = \hops(u)\, L_{\min} \le L_{\min} + \hops(v)\, L_{\min} \le c(u, v) + h(v).
   \]
-  Nếu $v$ không tới được đích thì vế phải bằng $+\infty$; nếu $u$ không tới được đích thì mọi
-  đỉnh kề sau $u$ cũng vậy và $u$ không bao giờ nằm trên lời giải.
+  Nếu $v$ không tới được đích thì vế phải bằng $+\infty$. Nếu $u$ không tới được đích thì các đỉnh
+  sau $u$ cũng vậy, và $u$ không thể nằm trên lời giải.
 \end{loigiai}
 
-Vì $L_{\min}$ không tính phần phạt tắc nghẽn, cận dưới này hơi lỏng hơn so với dùng chi phí cung
-nhỏ nhất, nhưng đúng là công thức mà bộ kiểm thử kỳ vọng: ở \ma{task1_test_003} các độ trễ nhỏ
-nhất là $0{,}5$ và nút cách đích 6 bước có $h = 3$. Heuristic này mạnh hơn $h \equiv 0$ của Dijkstra (đỉnh ở xa đích theo số bước bị đẩy lùi) nhưng
-không bao giờ đánh giá quá chi phí thật. Nếu $\hops(\text{nguồn})$ không xác định, hàm trả về
-\ma{nullptr} ngay mà không cần chạy A*.
+Nhân với $L_{\min}$ là theo đáp án của bộ kiểm thử: ở \ma{task1_test_003} độ trễ nhỏ nhất là
+$0{,}5$ và nút cách đích 6 cung có $h = 3$, không phải $6$. Nếu lấy đúng số cung làm $h$ thì mạng có
+độ trễ nhỏ hơn 1 sẽ bị đánh giá quá. Vì $L_{\min}$ không tính phần phạt tắc nghẽn, cận dưới này lỏng
+hơn một chút so với dùng chi phí cung nhỏ nhất. Dù vậy nó vẫn tốt hơn $h \equiv 0$ của Dijkstra, vì
+nút càng nhiều cung tới đích càng bị xếp sau. Nếu nguồn không tới được đích, hàm trả về \ma{nullptr}
+mà không chạy A*.
 
-\section{Vết thực thi trên mạng mẫu}
+\section{Ví dụ chạy tay}
 \label{sec:t1-vet}
 
-Xét mạng vô hướng 5 nút ở \Hinh{fig:t1-mang} (cũng là ví dụ trong \ma{main.cpp}), tìm đường từ
-nút $0$ tới nút $4$.
+Mạng mẫu là mạng vô hướng 5 nút ở \Hinh{fig:t1-mang}, cũng là ví dụ trong \ma{main.cpp}. Cần tìm
+đường từ nút $0$ tới nút $4$.
 
 \begin{figure}[H]
   \centering
@@ -122,9 +122,9 @@ nút $0$ tới nút $4$.
   \label{fig:t1-mang}
 \end{figure}
 
-\paragraph{Bước 1 — bậc, chi phí cung và heuristic} Áp dụng \eqref{eq:t1-deg} và
-\eqref{eq:t1-cost}, phạt đi vào mỗi nút là $0{,}1\cdot\degr(v)$. Độ trễ nhỏ nhất của mạng là
-$L_{\min} = 1$. BFS ngược từ nút 4 cho $\hops = (2, 2, 1, 1, 0)$ nên $h = \hops$.
+\paragraph{Bước 1: bậc, chi phí cung và heuristic} Theo \eqref{eq:t1-deg} và \eqref{eq:t1-cost},
+khoản phạt khi đi vào nút $v$ là $0{,}1\cdot\degr(v)$. Mạng có $L_{\min} = 1$, BFS ngược từ nút 4 cho
+$\hops = (2, 2, 1, 1, 0)$, nên ở đây $h$ trùng với $\hops$.
 
 \begin{bangbieu}{Bậc, phạt tắc nghẽn và heuristic của mạng mẫu}{tab:t1-deg}{C{1.6cm} Y C{1.6cm} C{2cm} C{1.6cm} C{1.6cm}}
   \hangtieude \thead{Nút $v$} & \thead{Kề với} & \thead{$\degr(v)$} & \thead{Phạt vào $v$} & \thead{$\hops(v)$} & \thead{$h(v)$} \\
@@ -136,9 +136,9 @@ $L_{\min} = 1$. BFS ngược từ nút 4 cho $\hops = (2, 2, 1, 1, 0)$ nên $h =
   4 & 2, 3       & 2 & 0,2 & 0 & 0 \\
 \end{bangbieu}
 
-\paragraph{Bước 2 — các vòng lặp A*} Mỗi phần tử của \OPEN{} được viết dưới dạng
-$v\,(g; h; f)$; phần tử đã lỗi thời do bị thay bằng $g$ tốt hơn được ghi màu xám kèm chỉ số ``cũ''.
-Cung đi vào nút đã đóng (đã mở rộng) bị bỏ qua.
+\paragraph{Bước 2: các vòng lặp A*} Mỗi phần tử của \OPEN{} được viết là $v\,(g; h; f)$. Phần tử
+đã bị thay bằng một $g$ tốt hơn được in màu xám, kèm chữ ``cũ''. Cung đi vào nút đã mở rộng thì bỏ
+qua.
 
 \begin{bangbieu}{Vết thực thi A* cho Task 1, nguồn 0, đích 4}{tab:t1-vet}{C{0.8cm} C{2.4cm} Y L{4.3cm}}
   \hangtieude \thead{Vòng} & \thead{Mở rộng\\$v\,(g; h; f)$} & \thead{Nới lỏng các cung ra} & \thead{\OPEN{} sau vòng lặp} \\
@@ -155,13 +155,13 @@ Cung đi vào nút đã đóng (đã mở rộng) bị bỏ qua.
   4 & $3\,(4;\ 1;\ 5)$ &
       $1, 2$: đã đóng \sai;\ \ $4$: $4 + 2{,}2 = 6{,}2 < 8{,}9$ \dung &
       $4\,(6{,}2;\ 0;\ 6{,}2)$, \cu{$4\,(8{,}9)$} \\
-  5 & $4\,(6{,}2;\ 0;\ 6{,}2)$ & Đích được lấy ra, dừng & --- \\
+  5 & $4\,(6{,}2;\ 0;\ 6{,}2)$ & Lấy ra đích, dừng & \\
 \end{bangbieu}
 
-\begin{ketqua}[Kết quả Task 1 trên mạng mẫu]
-  Đường đi $0 \to 1 \to 2 \to 3 \to 4$ với chi phí $g = 6{,}2$, gồm độ trễ cơ sở
-  $1 + 1 + 1 + 2 = 5$ và phạt tắc nghẽn $0{,}3 + 0{,}4 + 0{,}3 + 0{,}2 = 1{,}2$. A* mở rộng đúng
-  5 nút, khớp với đầu ra của chương trình:
+\begin{ketqua}[Đường tìm được có chi phí 6,2]
+  Đường đi $0 \to 1 \to 2 \to 3 \to 4$ có $g = 6{,}2$, trong đó độ trễ cơ sở là
+  $1 + 1 + 1 + 2 = 5$ và phạt tắc nghẽn là $0{,}3 + 0{,}4 + 0{,}3 + 0{,}2 = 1{,}2$. A* mở rộng 5
+  nút. Đầu ra của chương trình:
   \begin{center}\small\ttfamily
   \begin{tabular}{l}
     Node: 0 | f: 2 | g: 0 | h: 2\\
@@ -173,8 +173,8 @@ Cung đi vào nút đã đóng (đã mở rộng) bị bỏ qua.
   \end{center}
 \end{ketqua}
 
-Giá trị $f$ của các nút được mở rộng là $2 \le 3{,}3 \le 3{,}7 \le 5 \le 6{,}2$, đúng tính chất
-không giảm của heuristic nhất quán; không nút nào bị mở rộng hai lần. Cung trực tiếp $2 \to 4$
-có độ trễ $6$ bị loại vì $f = 8{,}9$ lớn hơn chi phí của đường qua nút 3. Nhận xét tương tự đúng
-với 18 ca \ma{TASK_1} của bộ kiểm thử, trong đó có mạng có hướng, nút hub bậc 6 và các mạng
-30--100 nút đọc từ tệp.
+Dãy $f$ của các nút được mở rộng là $2 \le 3{,}3 \le 3{,}7 \le 5 \le 6{,}2$, không giảm như tính
+chất (iii) ở \Muc{sec:astar}, và không nút nào bị mở rộng hai lần. Cung trực tiếp $2 \to 4$ (độ trễ
+$6$) không được dùng vì nó cho $f = 8{,}9$, lớn hơn chi phí đường qua nút 3. Chương trình cũng qua
+18 ca \ma{TASK_1} của bộ kiểm thử, gồm mạng có hướng, mạng có nút hub bậc 6 và các mạng 30 đến 100
+nút đọc từ tệp.
