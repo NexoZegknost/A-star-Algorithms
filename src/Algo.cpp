@@ -437,7 +437,8 @@ PathNode *findPCBPath(int pcbGrid[100][100], int m, int n, int startX, int start
                 int nx = x + DIRECTIONS[d].dx;
                 int ny = y + DIRECTIONS[d].dy;
                 if (!grid.contains(nx, ny) || pcbGrid[nx][ny] == OBSTACLE) continue;
-                weightMatrix[grid.id(x, y)][grid.id(nx, ny)] = isDiagonal(DIRECTIONS[d]) ? DIAGONAL : STRAIGHT;
+                weightMatrix[grid.id(x, y)][grid.id(nx, ny)] =
+                    terrainCost(pcbGrid[nx][ny]) * (isDiagonal(DIRECTIONS[d]) ? DIAGONAL : STRAIGHT);
             }
         }
     }

@@ -13,6 +13,7 @@ const double INF = 1e18;
 const double EPS = 1e-9;
 const int MAX_SIZE = 100;
 const int OBSTACLE = 1;
+const int VIA = 2;
 
 struct Edge {
     int to;
@@ -164,7 +165,7 @@ PathNode *findPCBPath(int pcbGrid[100][100], int m, int n, int startX, int start
                 int nx = x + DIRECTIONS[d].dx;
                 int ny = y + DIRECTIONS[d].dy;
                 if (nx < 0 || nx >= m || ny < 0 || ny >= n || pcbGrid[nx][ny] == OBSTACLE) continue;
-                weightMatrix[x * n + y][nx * n + ny] = isDiagonal(d) ? 1.5 : 1.0;
+                weightMatrix[x * n + y][nx * n + ny] = (pcbGrid[nx][ny] == VIA ? 2.0 : 1.0) * (isDiagonal(d) ? 1.5 : 1.0);
             }
         }
     }
